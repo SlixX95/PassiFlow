@@ -16,7 +16,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $sig = Get-AuthenticodeSignature -LiteralPath $env:PASSIFLOW_UPDATE_FILE
 $cert = $sig.SignerCertificate
-$result = [ordered]@{ status = [string]$sig.Status; type = [string]$sig.SignatureType }
+$version = [Diagnostics.FileVersionInfo]::GetVersionInfo($env:PASSIFLOW_UPDATE_FILE)
+$result = [ordered]@{ status = [string]$sig.Status; type = [string]$sig.SignatureType; version = $version.ProductVersion; appId = $version.Comments }
 if ($sig.Status -eq 'UnknownError') {
   $untrusted = (New-Object ComponentModel.Win32Exception -ArgumentList (-2146762487)).Message
   if ($sig.StatusMessage -ceq $untrusted) { $result.status = 'UntrustedRoot' }
@@ -88,9 +89,18 @@ function readSignature(file) {
 
 // electron-updater's verifier contract: null accepts the file, a string refuses it.
 // Anything that keeps the check from finishing refuses it too.
-async function verifyPinnedSignature(file, { signer = SIGNER_SHA256, read = readSignature } = {}) {
+async function verifyPinnedSignature(
+  file,
+  { signer = SIGNER_SHA256, read = readSignature, expected } = {}
+) {
   try {
-    return pinnedSignatureProblem(await read(file), signer);
+    const result = await read(file);
+    const problem = pinnedSignatureProblem(result, signer);
+    if (problem) return problem;
+    if (expected && (result.version !== expected.version || result.appId !== expected.appId)) {
+      return "installer version or application identity does not match the update";
+    }
+    return null;
   } catch (error) {
     return `the signature could not be checked (${error.message})`;
   }

@@ -1,7 +1,5 @@
-// What the private update feed refuses (src/helpers/forgejoUpdateFeed.js).
+// What the updater refuses about a feed or a build (src/helpers/updateFeedCommon.js).
 const FEED_MESSAGE_KEYS: Record<string, string> = {
-  UPDATE_FEED_AUTH_REQUIRED: "updateFeed:authRequired",
-  UPDATE_FEED_AUTH_REJECTED: "updateFeed:authRejected",
   UPDATE_FEED_NOT_FOUND: "updateFeed:feedNotFound",
   UPDATE_FEED_URL_REFUSED: "updateFeed:urlRefused",
   UPDATE_SIGNATURE_UNCONFIGURED: "updateFeed:signatureUnconfigured",

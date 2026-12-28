@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ReactNode } from "react";
 
 export interface ConfirmDialogState {
   open: boolean;
@@ -6,8 +6,10 @@ export interface ConfirmDialogState {
   description?: string;
   onConfirm: () => void;
   variant?: "default" | "destructive";
-  confirmText?: string;
+  confirmText?: ReactNode;
   cancelText?: string;
+  /** Shown between the description and the buttons. */
+  content?: ReactNode;
 }
 
 export interface AlertDialogState {

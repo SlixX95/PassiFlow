@@ -1,99 +1,19 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettingsStore } from "../../stores/settingsStore";
-import { useUpdater } from "../../hooks/useUpdater";
-import { useUpdateFeedToken } from "../../hooks/useUpdateFeedToken";
+import { useUpdater, type UpdateChannel } from "../../hooks/useUpdater";
 import { useDialogs } from "../../hooks/useDialogs";
 import { useToast } from "../ui/useToast";
-import { BIDI_VALUE_TOKEN, BidiInterpolatedText } from "../ui/BidiInterpolatedText";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Download, RefreshCw } from "../icons";
 import { SettingsPanel, SettingsPanelRow, SettingsRow, SectionHeader } from "../ui/SettingsSection";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Toggle } from "../ui/toggle";
+import { DownloadUpdateLabel, UpdateReleaseNotes } from "../UpdateReleaseNotes";
 import { KeepAlive } from "./KeepAlive";
-import { UpdateFeedTokenRow } from "./UpdateFeedTokenRow";
 import { updatePolicyMessageKey } from "../../utils/updatePolicyMessage";
-import type { ReleaseNotes } from "../../types/electron";
-
-const RELEASE_NOTE_TAGS = new Set([
-  "p",
-  "div",
-  "ul",
-  "ol",
-  "li",
-  "strong",
-  "b",
-  "em",
-  "i",
-  "code",
-  "pre",
-  "blockquote",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-]);
-const SKIPPED_RELEASE_NOTE_TAGS = new Set(["script", "style", "noscript", "svg", "iframe"]);
-
-function hasVisibleReleaseContent(node: React.ReactNode): boolean {
-  if (typeof node === "string") return node.trim().length > 0;
-  if (typeof node === "number") return true;
-  if (Array.isArray(node)) return node.some(hasVisibleReleaseContent);
-  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
-    return hasVisibleReleaseContent(node.props.children);
-  }
-  return false;
-}
-
-// Rebuilds the feed's HTML from an allowlist of tags, copying no attributes, so
-// markup the feed carries can't run or load anything.
-function renderReleaseNode(node: Node, key: number, insideLink = false): React.ReactNode {
-  if (node.nodeName === "#text") return node.nodeValue;
-  if (node.nodeType !== 1) return null;
-  const tag = node.nodeName.toLowerCase();
-  if (SKIPPED_RELEASE_NOTE_TAGS.has(tag)) return null;
-  if (tag === "br") return <br key={key} />;
-  if (tag === "a" && !insideLink) {
-    const url = URL.parse((node as Element).getAttribute("href") ?? "");
-    if (url?.protocol === "https:" || url?.protocol === "http:") {
-      const children = Array.from(node.childNodes, (child, index) =>
-        renderReleaseNode(child, index, true)
-      );
-      if (!hasVisibleReleaseContent(children)) return null;
-      return (
-        <a key={key} href={url.href} target="_blank" rel="noopener noreferrer">
-          {children}
-        </a>
-      );
-    }
-  }
-  const children = Array.from(node.childNodes, (child, index) =>
-    renderReleaseNode(child, index, insideLink)
-  );
-  return RELEASE_NOTE_TAGS.has(tag) ? (
-    React.createElement(tag, { key }, ...children)
-  ) : (
-    <React.Fragment key={key}>{children}</React.Fragment>
-  );
-}
-
-function renderReleaseNotes(notes: ReleaseNotes | undefined): React.ReactNode[] | null {
-  const html =
-    typeof notes === "string"
-      ? notes
-      : Array.isArray(notes)
-        ? notes
-            .map((entry) => (typeof entry?.note === "string" ? `<div>${entry.note}</div>` : ""))
-            .join("")
-        : "";
-  if (!html.trim()) return null;
-  const body = new DOMParser().parseFromString(html, "text/html").body;
-  const rendered = Array.from(body.childNodes, (child, index) => renderReleaseNode(child, index));
-  return hasVisibleReleaseContent(rendered) ? rendered : null;
-}
+import { getCachedPlatform } from "../../utils/platform";
 
 const SystemUpdates = React.memo(function SystemUpdates({
   showAlertDialog,
@@ -117,12 +37,16 @@ const SystemUpdates = React.memo(function SystemUpdates({
     installStalled,
     consumeInstallStall,
     checkForUpdates,
+    setUpdateChannel,
     downloadUpdate,
     installUpdate: installUpdateAction,
     getAppVersion,
   } = useUpdater();
-  const feedToken = useUpdateFeedToken();
-  const feedDisconnected = feedToken.status !== null && feedToken.status.state !== "stored";
+  // Covers the check that follows a switch too.
+  const [changingChannel, setChangingChannel] = useState(false);
+  const channelTriggerRef = useRef<HTMLButtonElement>(null);
+  const restoreChannelFocus = useRef(false);
+  const updateChannel = updateStatus.channel ?? "stable";
   const organizationManagesUpdates = updateStatus.updateMode === "it_managed";
   const updatePolicyUnavailable =
     updateStatus.policyReady === false && updateStatus.policyUnavailable === true;
@@ -131,11 +55,15 @@ const SystemUpdates = React.memo(function SystemUpdates({
     updatePolicyPending || updateStatus.updateMode === "always_on" || organizationManagesUpdates;
   const isUpdateAvailable =
     !updateStatus.isDevelopment && (updateStatus.updateAvailable || updateStatus.updateDownloaded);
-  const notes = updateInfo?.releaseNotes;
-  const releaseNotes = useMemo(() => renderReleaseNotes(notes), [notes]);
   const showUpdateDetails =
-    !organizationManagesUpdates &&
-    (isUpdateAvailable || updateStatus.updateDownloaded || !!releaseNotes);
+    !organizationManagesUpdates && (isUpdateAvailable || updateStatus.updateDownloaded);
+  const channelLocked =
+    changingChannel ||
+    checkingForUpdates ||
+    downloadingUpdate ||
+    installInitiated ||
+    updatePolicyPending ||
+    updateStatus.isDevelopment;
 
   useEffect(() => {
     let mounted = true;
@@ -166,11 +94,18 @@ const SystemUpdates = React.memo(function SystemUpdates({
   }, [installStalled, consumeInstallStall, showAlertDialog, t]);
 
   const runCheck = async () => {
+    const showCheckFailed = () =>
+      showAlertDialog({
+        title: t("settingsPage.general.updates.dialogs.checkFailed.title"),
+        description: t("settingsPage.general.updates.dialogs.checkFailed.description"),
+      });
     try {
       const result = await checkForUpdates();
       const policyMessage = updatePolicyMessageKey(result);
       if (policyMessage) {
         toast({ title: t(policyMessage) });
+      } else if (result?.code) {
+        showCheckFailed();
       } else if (result && !result.updateAvailable) {
         toast({
           title: t("settingsPage.general.updates.dialogs.noUpdates.title"),
@@ -178,12 +113,36 @@ const SystemUpdates = React.memo(function SystemUpdates({
         });
       }
     } catch {
-      showAlertDialog({
-        title: t("settingsPage.general.updates.dialogs.checkFailed.title"),
-        description: t("settingsPage.general.updates.dialogs.checkFailed.description"),
-      });
+      showCheckFailed();
     }
   };
+
+  const changeChannel = async (channel: UpdateChannel) => {
+    if (channelLocked || channel === updateChannel) return;
+    setChangingChannel(true);
+    restoreChannelFocus.current = true;
+    try {
+      if (await setUpdateChannel(channel).catch(() => false)) {
+        await runCheck();
+      } else {
+        toast({
+          title: t("updateFeed:channelFailedTitle"),
+          description: t("updateFeed:channelFailedDescription"),
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setChangingChannel(false);
+    }
+  };
+
+  // Disabled, the selector loses keyboard focus to the page or the dialog around it.
+  useEffect(() => {
+    if (channelLocked || !restoreChannelFocus.current) return;
+    restoreChannelFocus.current = false;
+    const trigger = channelTriggerRef.current;
+    if (trigger && document.activeElement?.contains(trigger)) trigger.focus();
+  }, [channelLocked]);
 
   return (
     <div>
@@ -205,9 +164,7 @@ const SystemUpdates = React.memo(function SystemUpdates({
                         ? t("settingsPage.general.updates.policyLoading")
                         : updatePolicyUnavailable
                           ? t("settingsPage.general.updates.policyUnavailable")
-                          : feedDisconnected
-                            ? t("updateFeed:notConnected")
-                            : t("settingsPage.general.updates.latestVersion")
+                          : t("settingsPage.general.updates.latestVersion")
             }
           >
             <div className="flex items-center gap-2.5">
@@ -220,8 +177,6 @@ const SystemUpdates = React.memo(function SystemUpdates({
                 <Badge variant="warning">{t("settingsPage.general.updates.badges.dev")}</Badge>
               ) : isUpdateAvailable ? (
                 <Badge variant="success">{t("settingsPage.general.updates.badges.update")}</Badge>
-              ) : feedDisconnected && updateStatus.isSupported ? (
-                <Badge variant="outline">{t("updateFeed:notConnectedBadge")}</Badge>
               ) : (
                 <Badge variant="outline">{t("settingsPage.general.updates.badges.latest")}</Badge>
               )}
@@ -251,17 +206,45 @@ const SystemUpdates = React.memo(function SystemUpdates({
           </SettingsPanelRow>
         )}
 
-        {updateStatus.isSupported && !organizationManagesUpdates && (
-          <UpdateFeedTokenRow
-            feedToken={feedToken}
-            showConfirmDialog={showConfirmDialog}
-            onSaved={() => void runCheck()}
-          />
-        )}
+        {getCachedPlatform() === "win32" &&
+          updateStatus.isSupported &&
+          !organizationManagesUpdates && (
+            <SettingsPanelRow>
+              <SettingsRow
+                label={t("updateFeed:channel")}
+                description={t(
+                  updateChannel === "beta"
+                    ? "updateFeed:betaDescription"
+                    : "updateFeed:stableDescription"
+                )}
+              >
+                <Select
+                  value={updateChannel}
+                  onValueChange={(value) =>
+                    void changeChannel(value === "beta" ? "beta" : "stable")
+                  }
+                  disabled={channelLocked}
+                >
+                  <SelectTrigger
+                    ref={channelTriggerRef}
+                    className="w-40"
+                    aria-label={t("updateFeed:channel")}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="stable">{t("updateFeed:stable")}</SelectItem>
+                    <SelectItem value="beta">{t("updateFeed:beta")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </SettingsRow>
+            </SettingsPanelRow>
+          )}
 
         {showUpdateDetails && (
           <SettingsPanelRow>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
+              <UpdateReleaseNotes info={updateInfo} />
               {isUpdateAvailable && !updateStatus.updateDownloaded && (
                 <div className="space-y-2">
                   <Button
@@ -282,7 +265,7 @@ const SystemUpdates = React.memo(function SystemUpdates({
                         });
                       }
                     }}
-                    disabled={downloadingUpdate}
+                    disabled={downloadingUpdate || changingChannel}
                     variant="success"
                     className="w-full"
                     size="sm"
@@ -291,13 +274,13 @@ const SystemUpdates = React.memo(function SystemUpdates({
                       size={13}
                       className={`me-1.5 ${downloadingUpdate ? "animate-pulse" : ""}`}
                     />
-                    {downloadingUpdate
-                      ? t("settingsPage.general.updates.downloading", {
-                          progress: Math.round(updateDownloadProgress),
-                        })
-                      : t("settingsPage.general.updates.downloadUpdate", {
-                          version: updateInfo?.version || "",
-                        })}
+                    {downloadingUpdate ? (
+                      t("settingsPage.general.updates.downloading", {
+                        progress: Math.round(updateDownloadProgress),
+                      })
+                    ) : (
+                      <DownloadUpdateLabel version={updateInfo?.version} />
+                    )}
                   </Button>
                   {downloadingUpdate && (
                     <div className="h-1 w-full overflow-hidden rounded-full bg-surface-secondary/50">
@@ -341,7 +324,7 @@ const SystemUpdates = React.memo(function SystemUpdates({
                       },
                     });
                   }}
-                  disabled={installInitiated}
+                  disabled={installInitiated || changingChannel}
                   className="w-full"
                   size="sm"
                 >
@@ -355,20 +338,6 @@ const SystemUpdates = React.memo(function SystemUpdates({
                 </Button>
               )}
             </div>
-
-            {releaseNotes && (
-              <div className="mt-4 pt-4 border-t border-default/70">
-                <p className="text-xs font-medium text-secondary uppercase tracking-wider mb-2">
-                  <BidiInterpolatedText
-                    text={t("settingsPage.general.updates.whatsNew", { version: BIDI_VALUE_TOKEN })}
-                    value={updateInfo?.version}
-                  />
-                </p>
-                <div className="text-xs text-secondary break-words [&_ul]:list-disc [&_ul]:ps-4 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:ps-4 [&_ol]:space-y-1 [&_li]:ps-1 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_a]:text-brand [&_a]:underline [&_h1]:text-xs [&_h1]:font-semibold [&_h1]:text-primary [&_h1]:mb-1.5 [&_h2]:text-xs [&_h2]:font-semibold [&_h2]:text-primary [&_h2]:mb-1.5 [&_h3]:text-xs [&_h3]:font-medium [&_h3]:text-primary [&_h3]:mb-1 [&_h4]:font-medium [&_h4]:text-primary [&_h4]:mb-1 [&_h5]:font-medium [&_h5]:text-primary [&_h5]:mb-1 [&_h6]:font-medium [&_h6]:text-primary [&_h6]:mb-1 [&_blockquote]:border-s-2 [&_blockquote]:border-default [&_blockquote]:ps-2.5 [&_blockquote]:my-1.5 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-surface-secondary [&_pre]:p-2 [&_pre]:my-1.5 [&_code]:font-mono [&_code]:text-[11px] [&>div+div]:mt-3">
-                  {releaseNotes}
-                </div>
-              </div>
-            )}
           </SettingsPanelRow>
         )}
       </SettingsPanel>
@@ -382,6 +351,7 @@ const SystemUpdates = React.memo(function SystemUpdates({
           onClick={() => void runCheck()}
           disabled={
             checkingForUpdates ||
+            changingChannel ||
             updatePolicyPending ||
             (!organizationManagesUpdates &&
               (updateStatus.isDevelopment || !updateStatus.isSupported))

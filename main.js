@@ -55,7 +55,6 @@ const APP_PROTOCOL_BY_CHANNEL = {
   staging: "openwhispr-staging",
   production: "openwhispr",
 };
-const BASE_WINDOWS_APP_ID = "com.gizmolabs.openwhispr";
 
 function isElectronBinaryExec() {
   const execPath = (process.execPath || "").toLowerCase();
@@ -92,7 +91,7 @@ function configureChannelUserDataPath() {
   if (APP_CHANNEL === "production") {
     if (process.platform === "win32") {
       const { configureWindowsProfile } = require("./src/helpers/windowsProfile");
-      configureWindowsProfile(app, require("./package.json").passiflowPublic === true);
+      configureWindowsProfile(app, require("./src/helpers/windowsIdentity").standard);
     }
     return;
   }
@@ -146,9 +145,7 @@ if (process.platform === "linux") {
 
 // Group all windows under single taskbar entry on Windows
 if (process.platform === "win32") {
-  const appId = require("./package.json").passiflowPublic === true
-    ? "io.github.slixx95.passiflow"
-    : BASE_WINDOWS_APP_ID;
+  const { appId } = require("./src/helpers/windowsIdentity");
   const windowsAppId = APP_CHANNEL === "production" ? appId : `${appId}.${APP_CHANNEL}`;
   app.setAppUserModelId(windowsAppId);
 }
@@ -162,9 +159,7 @@ function getAppProtocol() {
     return fromEnv;
   }
 
-  return (
-    APP_PROTOCOL_BY_CHANNEL[APP_CHANNEL] || APP_PROTOCOL_BY_CHANNEL.production
-  );
+  return APP_PROTOCOL_BY_CHANNEL[APP_CHANNEL] || APP_PROTOCOL_BY_CHANNEL.production;
 }
 
 // The scheme is not registered and its links are ignored: they carried sign-ins,
@@ -242,10 +237,7 @@ const registryTrustedKeys = require("./src/models/registryTrustedKeys.json");
 let registryLoader = null;
 let disposeRegistryIpc = null;
 const UpdateManager = require("./src/updater");
-const {
-  UpdateFeedTokenStore,
-  registerUpdateFeedTokenIpc,
-} = require("./src/helpers/updateFeedToken");
+const { channelStore } = require("./src/helpers/updateChannel");
 const GlobeKeyManager = require("./src/helpers/globeKeyManager");
 const WindowsKeyManager = require("./src/helpers/windowsKeyManager");
 const LinuxKeyManager = require("./src/helpers/linuxKeyManager");
@@ -664,22 +656,10 @@ function initializeCoreManagers() {
   );
   windowManager.meetingDetectionEngine = meetingDetectionEngine;
   calendarReminderScheduler.meetingDetectionEngine = meetingDetectionEngine;
-  const updateFeedToken = require("./package.json").passiflowPublic === true
-    ? null
-    : new UpdateFeedTokenStore();
-  if (updateFeedToken) {
-    registerUpdateFeedTokenIpc({
-      ipcMain,
-      store: updateFeedToken,
-      getControlPanel: () => windowManager?.controlPanelWindow,
-    });
-  } else {
-    ipcMain.handle("update-feed-token-status", () => ({ success: true }));
-  }
   updateManager = new UpdateManager({
     getPolicy: (options) => ipcHandlers?.getUpdatePolicy?.(options) ?? { success: false },
     saveBeforeInstall: quitSave.leave,
-    getFeedToken: () => updateFeedToken?.get() ?? null,
+    channels: channelStore(app.getPath("userData")),
   });
   updateManager.setWindowManager(windowManager);
   windowsKeyManager = new WindowsKeyManager();
@@ -2172,7 +2152,6 @@ if (gotSingleInstanceLock) {
     } else {
       windowManager.createMainWindow();
     }
-
   });
 
   app

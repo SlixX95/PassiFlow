@@ -8,10 +8,9 @@ const { windowsTrayIdentity } = require("../../package.json");
 // Permanent identity for signed production Windows builds; keep across releases.
 // Windows binds an unsigned executable's GUID to its path, so only builds from the
 // signed config, which sets windowsTrayIdentity, may use it.
-const WINDOWS_PRODUCTION_TRAY_GUID =
-  require("../../package.json").passiflowPublic === true
-    ? "fbdea493-eaa6-4ea6-95f5-cc54ecb8e3f7"
-    : "9afd9bd5-53da-42ef-8334-6e2b494c66fe";
+const WINDOWS_PRODUCTION_TRAY_GUID = require("./windowsIdentity").standard
+  ? "fbdea493-eaa6-4ea6-95f5-cc54ecb8e3f7"
+  : "9afd9bd5-53da-42ef-8334-6e2b494c66fe";
 
 // macOS saves the menu-bar position under this GUID, so changing it resets every
 // user's placement. Electron lowercases the GUID before handing it to macOS, so

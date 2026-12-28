@@ -1570,6 +1570,7 @@ export interface UpdateCheckResult {
 }
 
 export interface UpdateStatusResult {
+  channel?: "stable" | "beta";
   /** null while no verdict allows updates. */
   updateMode?: import("./policy").UpdateMode | null;
   policyReady?: boolean;
@@ -1596,19 +1597,6 @@ export interface UpdateResult {
   cancelled?: boolean;
   success: boolean;
   message: string;
-}
-
-/** The update feed's access token as the renderer may know it: never the token itself. */
-export interface UpdateFeedTokenStatus {
-  /** Whether this device can store a token encrypted. */
-  available: boolean;
-  state: "missing" | "stored" | "unreadable";
-}
-
-export interface UpdateFeedTokenResult {
-  success: boolean;
-  code?: string;
-  status?: UpdateFeedTokenStatus;
 }
 
 export interface AppVersionResult {
@@ -3604,9 +3592,9 @@ declare global {
       getUpdateStatus: () => Promise<UpdateStatusResult>;
       getUpdateInfo: () => Promise<UpdateInfoResult | null>;
       setAutoUpdatesEnabled: (enabled: boolean) => Promise<{ success: boolean }>;
-      getUpdateFeedTokenStatus?: () => Promise<UpdateFeedTokenResult>;
-      saveUpdateFeedToken?: (token: string) => Promise<UpdateFeedTokenResult>;
-      clearUpdateFeedToken?: () => Promise<UpdateFeedTokenResult>;
+      setUpdateChannel: (
+        channel: "stable" | "beta"
+      ) => Promise<{ success: boolean; error?: string }>;
 
       // Update event listeners
       onUpdateStatusChanged?: (callback: (status: UpdateStatusResult) => void) => () => void;

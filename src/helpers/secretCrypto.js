@@ -6,7 +6,7 @@ const debugLogger = require("./debugLogger");
 
 // The private upgrade must keep its existing master key. A separate public
 // installation must never replace or clear that key when its data is reset.
-const SERVICE = require("../../package.json").passiflowPublic === true ? "PassiFlow" : "OpenWhispr";
+const SERVICE = require("./windowsIdentity").standard ? "PassiFlow" : "OpenWhispr";
 const ACCOUNT = "secrets-master-key";
 const ALGO = "aes-256-gcm";
 const IV_LEN = 12;

@@ -1,5 +1,7 @@
 !macro customHeader
   ManifestDPIAware true
+  ; Bind the installer identity to the signed version resource, not its download name.
+  VIAddVersionKey /LANG=1033 Comments "${APP_ID}"
 !macroend
 
 ; The bundled sherpa-onnx server (local Parakeet transcription) only serves
@@ -18,8 +20,8 @@
 ; uninstaller knows to remove it, and Windows keeps listing a startup item that
 ; points at a deleted executable. The Run value is named after the
 ; AppUserModelId main.js sets, which appends the release channel for non-
-; production builds (keep in sync with BASE_WINDOWS_APP_ID and VALID_CHANNELS
-; there). Disabling an item leaves a second value behind under StartupApproved,
+; production builds (keep in sync with windowsIdentity.js and VALID_CHANNELS
+; in main.js). Disabling an item leaves a second value behind under StartupApproved,
 ; so both have to go.
 !define OW_RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define OW_STARTUP_APPROVED_KEY "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"

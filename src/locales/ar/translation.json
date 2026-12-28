@@ -4248,7 +4248,7 @@
         "restarting": "جاري إعادة التشغيل...",
         "title": "التحديثات",
         "versionPlaceholder": "—",
-        "whatsNew": "ما الجديد في v{{version}}",
+        "whatsNew": "ما الجديد في {{version}}",
         "managedByOrganization": "تديره مؤسستك.",
         "itManaged": "تدير مؤسستك التحديثات.",
         "policyLoading": "جارٍ تحميل إعدادات التحديث…",

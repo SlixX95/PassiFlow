@@ -10,6 +10,10 @@ Select your microphone, transcription provider and hotkey in Settings. Text clea
 
 ## Updates and trust
 
+In **Settings → System → Updates**, choose **Stable** (default) or **Beta** to try prereleases. Beta also gets newer stable releases. Switching back never downgrades your installation. Automatic downloads are independent of this choice. You can read the changes in the app before you install an update.
+
+Use the regular `PassiFlow-Setup` for new installations. `PassiFlow-Classic-Setup` is only for in-place upgrades of earlier installations using the original OpenWhispr profile. It shares the OpenWhispr installer identity. Do not mix installers or use Classic to change channels.
+
 Official installers use a self-signed code-signing certificate. Windows may show an unknown-publisher warning. Compare the SHA-256 of your download with the release notes before opening it. Do not install a root certificate or turn off Windows protections. The app checks for GitHub releases and verifies update packages against the pinned signing certificate; automatic downloads can be changed under **Settings → System**. Updates send requests to GitHub and its release asset servers.
 
 ## Windows Sandbox Startup Error

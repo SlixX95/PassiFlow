@@ -1,16 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import type { ReleaseNotes, UpdateStatusResult } from "../types/electron";
+import type { UpdateInfoResult, UpdateStatusResult } from "../types/electron";
 
-interface UpdateInfo {
-  version?: string;
-  releaseDate?: string;
-  releaseNotes?: ReleaseNotes;
-  files?: any[];
-}
+export type UpdateChannel = NonNullable<UpdateStatusResult["channel"]>;
 
 interface UpdateState {
   status: UpdateStatusResult;
-  info: UpdateInfo | null;
+  info: UpdateInfoResult | null;
   downloadProgress: number;
   isChecking: boolean;
   isDownloading: boolean;
@@ -34,7 +29,7 @@ let globalState: UpdateState = {
   installStalled: false,
 };
 let installTimeout: ReturnType<typeof setTimeout> | null = null;
-const statusVersions = { snapshot: 0, available: 0, downloaded: 0, blocked: 0 };
+const statusVersions = { snapshot: 0, available: 0, downloaded: 0, cleared: 0 };
 
 const stateListeners = new Set<(state: UpdateState) => void>();
 let listenersRegistered = false;
@@ -57,7 +52,7 @@ function updateGlobalState(updates: Partial<UpdateState>) {
 const isBlocked = (status: UpdateStatusResult) =>
   status.updateMode == null || status.updateMode === "it_managed";
 
-const BLOCKED_UPDATE_STATE: Partial<UpdateState> = {
+const CLEARED_UPDATE_STATE: Partial<UpdateState> = {
   info: null,
   isChecking: false,
   isDownloading: false,
@@ -66,11 +61,13 @@ const BLOCKED_UPDATE_STATE: Partial<UpdateState> = {
   downloadProgress: 0,
 };
 
+const channelOf = (status: UpdateStatusResult): UpdateChannel => status.channel ?? "stable";
+
 // Other status events (a toggled setting, a policy refresh) leave the info as it was.
 const isInfoCurrent = (versionsAtRead: typeof statusVersions) =>
   statusVersions.available === versionsAtRead.available &&
   statusVersions.downloaded === versionsAtRead.downloaded &&
-  statusVersions.blocked === versionsAtRead.blocked;
+  statusVersions.cleared === versionsAtRead.cleared;
 
 function registerEventListeners() {
   if (listenersRegistered || !window.electronAPI) {
@@ -84,10 +81,16 @@ function registerEventListeners() {
       statusVersions.snapshot++;
       const wasBlocked = isBlocked(globalState.status);
       const blocked = isBlocked(status);
-      if (blocked) statusVersions.blocked++;
+      // What the previous channel offered went with it.
+      const leftChannel =
+        channelOf(status) !== channelOf(globalState.status) &&
+        !status.updateAvailable &&
+        !status.updateDownloaded;
+      const cleared = blocked || leftChannel;
+      if (cleared) statusVersions.cleared++;
       updateGlobalState({
         status,
-        ...(blocked ? BLOCKED_UPDATE_STATE : {}),
+        ...(cleared ? CLEARED_UPDATE_STATE : {}),
       });
       if (wasBlocked && !blocked) {
         const versionsAtRead = { ...statusVersions };
@@ -211,10 +214,10 @@ export function useUpdater() {
               merged.updateDownloaded = globalState.status.updateDownloaded;
             }
             const blocked = isBlocked(merged);
-            if (blocked) statusVersions.blocked++;
+            if (blocked) statusVersions.cleared++;
             updateGlobalState({
               status: merged,
-              ...(blocked ? BLOCKED_UPDATE_STATE : {}),
+              ...(blocked ? CLEARED_UPDATE_STATE : {}),
             });
           }
         }
@@ -254,6 +257,27 @@ export function useUpdater() {
     }
   }, []);
 
+  /** False when main kept the previous channel. */
+  const setUpdateChannel = useCallback(async (channel: UpdateChannel) => {
+    const result = await window.electronAPI.setUpdateChannel(channel);
+    if (!result.success) return false;
+    // Main's status event usually gets here first; anything it found since is current.
+    if (channelOf(globalState.status) !== channel) {
+      statusVersions.snapshot++;
+      statusVersions.cleared++;
+      updateGlobalState({
+        ...CLEARED_UPDATE_STATE,
+        status: {
+          ...globalState.status,
+          channel,
+          updateAvailable: false,
+          updateDownloaded: false,
+        },
+      });
+    }
+    return true;
+  }, []);
+
   const downloadUpdate = useCallback(async () => {
     if (state.status.updateDownloaded) {
       return { success: true, message: "Update already downloaded" };
@@ -262,8 +286,9 @@ export function useUpdater() {
     updateGlobalState({ isDownloading: true, downloadProgress: 0 });
     try {
       const result = await window.electronAPI.downloadUpdate();
-      if (!result.success && result.code) {
-        throw Object.assign(new Error(result.message), { code: result.code });
+      if (!result.success) {
+        if (result.code) throw Object.assign(new Error(result.message), { code: result.code });
+        updateGlobalState({ isDownloading: false });
       }
       return result;
     } catch (error) {
@@ -323,6 +348,7 @@ export function useUpdater() {
     installStalled: state.installStalled,
     consumeInstallStall,
     checkForUpdates,
+    setUpdateChannel,
     downloadUpdate,
     installUpdate,
     getAppVersion,

@@ -1,15 +1,14 @@
 const { autoUpdater } = require("electron-updater");
 const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
 const {
-  isPublicBuild,
   updateFeedError,
   updateFeedFailure,
   assertWindowsPublisherConfigured,
 } = require("./helpers/updateFeedCommon");
-// A public package doesn't contain the private feed's address.
-const updateFeed = isPublicBuild
-  ? require("./helpers/publicUpdateFeed")
-  : require("./helpers/forgejoUpdateFeed");
+const updateFeed = require("./helpers/publicUpdateFeed");
+const { GitHubReleaseProvider } = require("./helpers/githubReleaseProvider");
+const { appId } = require("./helpers/windowsIdentity");
+const { verifyPinnedSignature } = require("./helpers/pinnedAuthenticode");
 
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
 // installs are updated by the package manager instead.
@@ -19,11 +18,10 @@ const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.A
 const STAGING_LIMIT_MS = 60 * 1000;
 
 class UpdateManager {
-  // getFeedToken synchronously returns this device's access token for the private
-  // release feed. Without one, checks and downloads are refused. A public build
-  // never calls it.
-  constructor({ getPolicy = null, saveBeforeInstall = null, getFeedToken = null } = {}) {
-    this.getFeedToken = isPublicBuild ? null : getFeedToken;
+  constructor({ getPolicy = null, saveBeforeInstall = null, channels = null } = {}) {
+    this.channels = channels;
+    this.channel = process.platform === "win32" && channels?.read() === "beta" ? "beta" : "stable";
+    this.windowsInstallBlocked = false;
     this.saveBeforeInstall = saveBeforeInstall;
     this.updateAvailable = false;
     this.updateDownloaded = false;
@@ -83,21 +81,23 @@ class UpdateManager {
 
     this.httpExecutor = new UpdateHttpExecutor(
       (info, callback) => autoUpdater.emit("login", info, callback),
-      { assertAllowed: updateFeed.assertUpdateRequestAllowed, anonymous: isPublicBuild }
+      { assertAllowed: updateFeed.assertUpdateRequestAllowed, anonymous: true }
     );
     autoUpdater.httpExecutor = this.httpExecutor;
 
-    if (isPublicBuild) {
-      const { verifyPinnedSignature } = require("./helpers/pinnedAuthenticode");
+    autoUpdater.requestHeaders = null;
+    if (process.platform === "win32") {
       autoUpdater.verifyUpdateCodeSignature = (_publisherNames, file) =>
-        verifyPinnedSignature(file);
+        verifyPinnedSignature(file, { expected: { appId, version: this.lastUpdateInfo?.version } });
+      autoUpdater.disableWebInstaller = true;
+      this._configureWindowsFeed();
+    } else {
+      autoUpdater.setFeedURL({
+        provider: "generic",
+        url: updateFeed.UPDATE_FEED_URL,
+        channel: "latest",
+      });
     }
-
-    autoUpdater.setFeedURL({
-      provider: "generic",
-      url: updateFeed.UPDATE_FEED_URL,
-      channel: "latest",
-    });
     // The differential downloader follows redirects itself, past the executor's URL check.
     autoUpdater.disableDifferentialDownload = true;
 
@@ -131,11 +131,60 @@ class UpdateManager {
       autoUpdater.channel = nativeArch === "arm64" ? "latest-arm64" : "latest-x64";
     }
 
+    // Setting electron-updater's channel can implicitly enable downgrades.
+    autoUpdater.allowDowngrade = false;
     autoUpdater.autoDownload = false;
     this._syncInstallOnQuit();
     autoUpdater.logger = console;
 
     this.setupEventHandlers();
+  }
+
+  _configureWindowsFeed() {
+    autoUpdater.setFeedURL({
+      provider: "custom",
+      updateProvider: GitHubReleaseProvider,
+      channel: this.channel,
+    });
+    autoUpdater.allowPrerelease = this.channel === "beta";
+    autoUpdater.allowDowngrade = false;
+  }
+
+  setUpdateChannel(channel) {
+    if (channel !== "stable" && channel !== "beta")
+      return { success: false, error: "invalid_channel" };
+    if (
+      process.platform !== "win32" ||
+      !this.channels ||
+      !this.httpExecutor ||
+      this._policyFailure()
+    ) {
+      return { success: false, error: "unavailable" };
+    }
+    if (channel === this.channel) return { success: true };
+    if (
+      this._installPending ||
+      this.isInstalling ||
+      this.isQuittingForUpdate ||
+      this.downloadPromise ||
+      this.isDownloading
+    ) {
+      return { success: false, error: "busy" };
+    }
+    try {
+      this.channels.write(channel);
+    } catch {
+      return { success: false, error: "save_failed" };
+    }
+    this.channel = channel;
+    this.windowsInstallBlocked = true;
+    this._syncInstallOnQuit();
+    this.updateDownloaded = false;
+    this._abortWork();
+    this.checkAwaitingPolicy = false;
+    this._configureWindowsFeed();
+    this._notifyStatus();
+    return { success: true };
   }
 
   setupEventHandlers() {
@@ -177,7 +226,8 @@ class UpdateManager {
         this.notifyRenderers("update-not-available", info);
       },
       error: (err) => {
-        console.error("❌ Auto-updater error:", err);
+        if (!this._eventsAllowed()) return;
+        console.error("❌ Auto-updater error:", err?.code);
         this.isDownloading = false;
         if (this._eventsAllowed()) this.notifyRenderers("update-error", err);
       },
@@ -190,6 +240,7 @@ class UpdateManager {
       },
       "update-downloaded": (info) => {
         if (!this._eventsAllowed()) return;
+        if (process.platform === "win32") return; // Windows also verifies cache hits below.
         console.log("✅ Update downloaded successfully:", info?.version);
         this.updateDownloaded = true;
         this.isDownloading = false;
@@ -292,6 +343,9 @@ class UpdateManager {
       }
 
       if (this.checkPromise) return this.checkPromise;
+      if (process.platform === "win32" && (this.downloadPromise || this.updateDownloaded)) {
+        return { updateAvailable: true, ...this.lastUpdateInfo };
+      }
 
       this.httpExecutor.resumeRequests();
       const epoch = this.workEpoch;
@@ -311,18 +365,13 @@ class UpdateManager {
     }
   }
 
-  // Read for every check and download, so a replaced or removed token counts at once.
   _authorizeFeed() {
-    autoUpdater.requestHeaders = null;
-    if (isPublicBuild) {
-      // Only the Windows verifier knows the public signer.
-      if (process.platform === "win32") return;
+    if (process.platform !== "win32" && require("../package.json").passiflowPublic === true) {
       throw updateFeedError(
         "UPDATE_SIGNATURE_UNCONFIGURED",
         "Public builds can only verify updates on Windows."
       );
     }
-    autoUpdater.requestHeaders = updateFeed.updateFeedHeaders(this.getFeedToken?.());
   }
 
   async _checkForUpdates(epoch) {
@@ -365,7 +414,33 @@ class UpdateManager {
     }
   }
 
+  async _downloadWindows(epoch) {
+    // NSIS can reuse a cached installer without calling verifyUpdateCodeSignature.
+    // Keep both manual installation and the quit handler disarmed until verified.
+    this.windowsInstallBlocked = true;
+    this._syncInstallOnQuit();
+    const info = this.lastUpdateInfo;
+    const [file] = await autoUpdater.downloadUpdate(this.updateCancellationToken ?? undefined);
+    if (epoch !== this.workEpoch) return;
+    const problem =
+      file && file === autoUpdater.installerPath
+        ? await verifyPinnedSignature(file, { expected: { appId, version: info.version } })
+        : "missing downloaded installer";
+    if (epoch !== this.workEpoch) return;
+    if (problem) {
+      const error = updateFeedError("UPDATE_SIGNATURE_INVALID", problem);
+      this.notifyRenderers("update-error", error);
+      throw error;
+    }
+    this.updateDownloaded = true;
+    this.windowsInstallBlocked = false;
+    this._syncInstallOnQuit();
+    autoUpdater.addQuitHandler();
+    this.notifyRenderers("update-downloaded", info);
+  }
+
   async downloadUpdate() {
+    const requestedEpoch = this.workEpoch;
     let started = false;
     try {
       if (process.env.NODE_ENV === "development") {
@@ -382,6 +457,9 @@ class UpdateManager {
         };
       if (this.getPolicy) await this.refreshPolicy();
       if (!this._policyFailure() && this.requestCleanup) await this.requestCleanup;
+      if (process.platform === "win32" && this.checkEpoch !== null && this.checkPromise) {
+        await this.checkPromise;
+      }
       const failure = this._policyFailure();
       if (failure) return failure;
 
@@ -400,6 +478,15 @@ class UpdateManager {
       }
 
       this._authorizeFeed();
+      if (
+        process.platform === "win32" &&
+        (this.workEpoch !== requestedEpoch ||
+          this.checkEpoch !== null ||
+          !this.updateAvailable ||
+          !this.lastUpdateInfo?.version)
+      ) {
+        return this._policyChanged();
+      }
       this.isDownloading = true;
       this.stagingError = null;
       started = true;
@@ -407,7 +494,10 @@ class UpdateManager {
       const epoch = this.workEpoch;
       this.downloadEpoch = epoch;
       console.log("📥 Starting update download...");
-      this.downloadPromise = autoUpdater.downloadUpdate(this.updateCancellationToken ?? undefined);
+      this.downloadPromise =
+        process.platform === "win32"
+          ? this._downloadWindows(epoch)
+          : autoUpdater.downloadUpdate(this.updateCancellationToken ?? undefined);
       await this.downloadPromise;
       if (epoch !== this.workEpoch) return this._policyFailure() ?? this._policyChanged();
       console.log("📥 Download initiated successfully");
@@ -552,6 +642,7 @@ class UpdateManager {
   async getUpdateStatus() {
     try {
       return {
+        channel: process.platform === "win32" ? this.channel : undefined,
         updateAvailable: this._eventsAllowed() && this.updateAvailable,
         updateDownloaded: this._eventsAllowed() && this.updateDownloaded,
         updateMode: this.updateMode,
@@ -608,6 +699,7 @@ class UpdateManager {
     autoUpdater.autoInstallOnAppQuit =
       (quitting ? this.policyReady : this.updateMode !== null) &&
       this.updateMode !== "it_managed" &&
+      !this.windowsInstallBlocked &&
       !this.installDeferred;
   }
 

@@ -220,7 +220,7 @@ interface ConfirmDialogProps {
   onOpenChange: (open: boolean) => void;
   title: React.ReactNode;
   description?: React.ReactNode;
-  confirmText?: string;
+  confirmText?: React.ReactNode;
   cancelText?: string;
   onConfirm: () => void;
   onCancel?: () => void;

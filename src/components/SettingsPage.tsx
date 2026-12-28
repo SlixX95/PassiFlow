@@ -1576,7 +1576,9 @@ export default function SettingsPage({
         variant={confirmDialog.variant}
         confirmText={confirmDialog.confirmText}
         cancelText={confirmDialog.cancelText}
-      />
+      >
+        {confirmDialog.content}
+      </ConfirmDialog>
 
       <AlertDialog
         open={alertDialog.open}

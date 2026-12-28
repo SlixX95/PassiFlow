@@ -5753,6 +5753,7 @@ class IPCHandlers {
           "workspace-policy.json",
           "managed-enterprise-config.json",
           "globe-preference-state.json",
+          "update-channel",
           ".system-audio-permission",
           "account-scope-binding.json",
           "affiliate-candidate.json",
@@ -16239,6 +16240,13 @@ class IPCHandlers {
 
     ipcMain.handle("get-update-info", async () => {
       return this.updateManager.getUpdateInfo();
+    });
+
+    ipcMain.handle("set-update-channel", (event, channel) => {
+      if (!isFromWindow(event, this.windowManager.controlPanelWindow)) {
+        return { success: false, error: "not_allowed" };
+      }
+      return this.updateManager.setUpdateChannel(channel);
     });
 
     ipcMain.handle("set-auto-updates-enabled", async (_event, enabled) => {

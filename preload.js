@@ -827,9 +827,7 @@ const fullElectronApi = {
   getUpdateStatus: () => ipcRenderer.invoke("get-update-status"),
   getUpdateInfo: () => ipcRenderer.invoke("get-update-info"),
   setAutoUpdatesEnabled: (enabled) => ipcRenderer.invoke("set-auto-updates-enabled", enabled),
-  getUpdateFeedTokenStatus: () => ipcRenderer.invoke("update-feed-token-status"),
-  saveUpdateFeedToken: (token) => ipcRenderer.invoke("update-feed-token-save", token),
-  clearUpdateFeedToken: () => ipcRenderer.invoke("update-feed-token-clear"),
+  setUpdateChannel: (channel) => ipcRenderer.invoke("set-update-channel", channel),
 
   // Update event listeners
   onUpdateStatusChanged: registerListener(

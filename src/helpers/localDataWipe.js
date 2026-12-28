@@ -31,6 +31,7 @@ const USER_DATA_ENTRIES = [
   "affiliate-candidate.json",
   "affiliate-candidate.json.tmp",
   "workspace-policy.json",
+  "update-channel",
   "managed-enterprise-config.json",
   ".system-audio-permission",
   "model-registry.json",

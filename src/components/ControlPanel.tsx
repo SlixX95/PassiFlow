@@ -10,6 +10,7 @@ import { Download, RefreshCw, Loader2, AlertTriangle } from "./icons";
 import PostMigrationOnboarding from "./PostMigrationOnboarding";
 import { RequiredModelsBanner } from "./RequiredModelsBanner";
 import { ConfirmDialog, AlertDialog } from "./ui/dialog";
+import { DownloadUpdateLabel, UpdateReleaseNotes } from "./UpdateReleaseNotes";
 import { useDialogs } from "../hooks/useDialogs";
 import { useHotkey } from "../hooks/useHotkey";
 import { useToast } from "./ui/useToast";
@@ -234,6 +235,7 @@ export default function ControlPanel({
   const canAutoStartMeeting = useMeetingAutoTranscriptionCheck(NO_ACCOUNT);
   const {
     status: updateStatus,
+    info: updateInfo,
     downloadProgress,
     isDownloading,
     isInstalling,
@@ -1082,11 +1084,13 @@ export default function ControlPanel({
     loadTranscriptions(!showDiscarded);
   }, [loadTranscriptions, showDiscarded]);
 
-  const handleUpdateClick = async () => {
+  const handleUpdateClick = () => {
     if (updateStatus.updateDownloaded) {
       showConfirmDialog({
         title: t("controlPanel.update.installTitle"),
         description: t("controlPanel.update.installDescription"),
+        confirmText: t("controlPanel.update.installButton"),
+        content: <UpdateReleaseNotes info={updateInfo} />,
         onConfirm: async () => {
           try {
             await installUpdate();
@@ -1105,20 +1109,27 @@ export default function ControlPanel({
         },
       });
     } else if (updateStatus.updateAvailable && !isDownloading) {
-      try {
-        await downloadUpdate();
-      } catch (error) {
-        const policyMessage = updatePolicyMessageKey(error);
-        if (policyMessage) {
-          toast({ title: t(policyMessage) });
-          return;
-        }
-        toast({
-          title: t("controlPanel.update.couldNotDownloadTitle"),
-          description: t("controlPanel.update.couldNotDownloadDescription"),
-          variant: "destructive",
-        });
-      }
+      showConfirmDialog({
+        title: t("settingsPage.general.updates.dialogs.updateAvailable.title"),
+        confirmText: <DownloadUpdateLabel version={updateInfo?.version} />,
+        content: <UpdateReleaseNotes info={updateInfo} />,
+        onConfirm: async () => {
+          try {
+            await downloadUpdate();
+          } catch (error) {
+            const policyMessage = updatePolicyMessageKey(error);
+            if (policyMessage) {
+              toast({ title: t(policyMessage) });
+              return;
+            }
+            toast({
+              title: t("controlPanel.update.couldNotDownloadTitle"),
+              description: t("controlPanel.update.couldNotDownloadDescription"),
+              variant: "destructive",
+            });
+          }
+        },
+      });
     }
   };
 
@@ -1179,7 +1190,9 @@ export default function ControlPanel({
         variant={confirmDialog.variant}
         confirmText={confirmDialog.confirmText}
         cancelText={confirmDialog.cancelText}
-      />
+      >
+        {confirmDialog.content}
+      </ConfirmDialog>
 
       <AlertDialog
         open={alertDialog.open}
