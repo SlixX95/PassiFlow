@@ -177,7 +177,6 @@ function createMediaTools({
   totalTimeoutMs = TOTAL_TIMEOUT_MS,
 }) {
   const flights = new Map();
-  const verified = new Map();
 
   const locate = (name) => {
     const tool = tools[name];
@@ -196,8 +195,8 @@ function createMediaTools({
     const stat = await fs.promises.lstat(file, { bigint: true }).catch(() => null);
     if (!stat?.isFile() || stat.size !== BigInt(tool.size)) return false;
     const key = statKey(stat);
-    if (verified.get(file) === key) return true;
-
+    // A same-size edit can retain every timestamp on Windows. Verify the bytes
+    // for every use, even when the file metadata hasn't changed.
     const hash = crypto.createHash("sha256");
     for await (const chunk of fs.createReadStream(file, { signal, highWaterMark: 1 << 20 })) {
       hash.update(chunk);
@@ -205,7 +204,6 @@ function createMediaTools({
     if (hash.digest("hex") !== tool.sha256) return false;
     const after = await fs.promises.lstat(file, { bigint: true });
     if (!after.isFile() || statKey(after) !== key) return false;
-    verified.set(file, key);
     return true;
   }
 

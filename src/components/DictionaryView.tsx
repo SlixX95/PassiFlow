@@ -425,7 +425,7 @@ function DictionaryPage({ listsOwner }: { listsOwner: number }): ReactElement {
           <button
             onClick={() => void actions.exportWords()}
             aria-label={t("dictionary.exportDictionary")}
-            className="text-primary/65 transition-colors hover:text-primary/60"
+            className="text-primary/65 transition-colors hover:text-primary/85"
           >
             <Download size={12} />
           </button>

@@ -207,7 +207,7 @@ function AddContactButton({
             className={cn(
               "px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-focus",
               "bg-brand-solid text-on-solid hover:bg-brand-solid/90 active:scale-[0.98]",
-              "disabled:bg-surface-secondary disabled:text-secondary/95 disabled:pointer-events-none"
+              "disabled:bg-surface-secondary disabled:text-secondary/60 disabled:pointer-events-none"
             )}
           >
             {t("notes.speaker.save")}

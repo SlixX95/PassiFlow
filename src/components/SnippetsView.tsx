@@ -896,7 +896,7 @@ function SnippetsEditor({ listsOwner }: { listsOwner: number }): React.ReactElem
                     type="button"
                     onClick={() => setEditorState({ open: true, snippet })}
                     aria-label={t("dictionary.snippets.edit", { trigger: snippet.trigger })}
-                    className="p-1 text-primary/65 transition-colors hover:text-primary/60"
+                    className="p-1 text-primary/65 transition-colors hover:text-primary/85"
                   >
                     <Pencil size={11} />
                   </button>

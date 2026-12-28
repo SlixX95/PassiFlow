@@ -24,7 +24,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       <div>
         <h3 className="text-xs font-semibold text-primary tracking-tight">{title}</h3>
         {description && (
-          <p className="text-xs text-secondary/80 mt-0.5 leading-relaxed">{description}</p>
+          <p className="text-xs text-secondary/95 mt-0.5 leading-relaxed">{description}</p>
         )}
       </div>
       {children}
@@ -96,7 +96,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           </p>
         )}
         {description && (
-          <p className="text-xs text-secondary/80 mt-0.5 leading-relaxed">{description}</p>
+          <p className="text-xs text-secondary/95 mt-0.5 leading-relaxed">{description}</p>
         )}
       </div>
       <div className={isCompact ? "" : "shrink-0"}>{children}</div>
@@ -138,7 +138,7 @@ export function SettingsPanelRow({
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[10px] font-medium uppercase tracking-wider text-secondary/70 mb-2 ps-1">
+    <div className="text-[10px] font-medium uppercase tracking-wider text-secondary/95 mb-2 ps-1">
       {children}
     </div>
   );
@@ -157,9 +157,9 @@ export function SectionHeader({
     <div className="mb-3">
       <h3 className="text-xs font-semibold text-primary tracking-tight">{title}</h3>
       {description && (
-        <p className="text-xs text-secondary/80 mt-0.5 leading-relaxed">{description}</p>
+        <p className="text-xs text-secondary/95 mt-0.5 leading-relaxed">{description}</p>
       )}
-      {note && <p className="text-xs text-secondary/80 mt-0.5 leading-relaxed">{note}</p>}
+      {note && <p className="text-xs text-secondary/95 mt-0.5 leading-relaxed">{note}</p>}
     </div>
   );
 }
@@ -229,7 +229,7 @@ export function InferenceModeSelector({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-secondary/80 mt-0.5">{mode.description}</p>
+                <p className="text-xs text-secondary/95 mt-0.5">{mode.description}</p>
               </div>
               <div
                 className={`w-4 h-4 rounded-full border-2 shrink-0 transition-colors ${

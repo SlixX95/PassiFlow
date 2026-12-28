@@ -1661,7 +1661,7 @@ export default function PersonalNotesView({
                   {activeFolderId != null && (
                     <button
                       onClick={() => setShowAddNotesDialog(true)}
-                      className="flex items-center gap-1.5 px-4 h-7 rounded-md border border-text-primary/8 text-xs text-primary/65 hover:text-primary/60 hover:border-text-primary/15 hover:bg-text-primary/3 transition-colors"
+                      className="flex items-center gap-1.5 px-4 h-7 rounded-md border border-text-primary/8 text-xs text-primary/65 hover:text-primary/85 hover:border-text-primary/15 hover:bg-text-primary/3 transition-colors"
                     >
                       {t("notes.addToFolder.addExisting")}
                     </button>

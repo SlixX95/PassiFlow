@@ -423,7 +423,7 @@ export function ChatInput({
               className={cn(
                 "input-inline flex-1 outline-none bg-transparent caret-brand-solid",
                 variant === "default" ? "text-[13px]" : "text-sm",
-                "text-primary placeholder:text-secondary/70",
+                "text-primary placeholder:text-secondary/95",
                 "min-w-0 min-h-8 max-h-32 resize-none overflow-y-auto border-0 px-0 py-1.5 leading-5",
                 // One line fills the 36px row, as the bare note composer's does.
                 outlined && "min-h-9",

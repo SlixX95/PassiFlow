@@ -108,13 +108,13 @@ export default function ControlPanelTopBar({
           style={noDragStyle}
           className="flex h-8 w-full items-center gap-2.5 rounded-full border border-default bg-text-primary/4 px-4 text-start outline-none transition-colors duration-150 hover:bg-text-primary/6 focus-visible:ring-1 focus-visible:ring-brand-solid/30"
         >
-          <Search size={14} className="shrink-0 text-secondary/70" />
-          <span className="flex-1 truncate text-[13px] text-secondary/70">
+          <Search size={14} className="shrink-0 text-secondary/95" />
+          <span className="flex-1 truncate text-[13px] text-secondary/95">
             {t("commandSearch.placeholder")}
           </span>
           <kbd
             dir="ltr"
-            className="shrink-0 rounded-full bg-text-primary/6 px-1.5 py-px font-sans text-[10px] font-medium text-secondary/70"
+            className="shrink-0 rounded-full bg-text-primary/6 px-1.5 py-px font-sans text-[10px] font-medium text-secondary/95"
           >
             {platform === "darwin" ? "⌘ + K" : "Ctrl + K"}
           </kbd>
