@@ -66,6 +66,18 @@ const { centeredBounds, clampedBounds } = require("./onboardingWindowBounds");
 const { ONBOARDING_DEMO_KINDS, isOnboardingInputAllowed } = require("./onboardingInputPolicy");
 const { createHotkeyRepeatGate } = require("./hotkeyRepeatGate");
 
+const PANEL_MINIMUM = { width: 960, height: 640 };
+const MEETING_MINIMUM = { width: 420, height: 480 };
+
+function panelMinimum(workArea, meeting, onboardingMode = null) {
+  const floor = onboardingMode
+    ? ONBOARDING_WINDOW_SIZES[ONBOARDING_WINDOW_SIZE_KEYS[onboardingMode]]
+    : meeting
+      ? MEETING_MINIMUM
+      : PANEL_MINIMUM;
+  return [Math.min(floor.width, workArea.width), Math.min(floor.height, workArea.height)];
+}
+
 // The renderer asks for a window mode per onboarding step; each one names its
 // size in ONBOARDING_WINDOW_SIZES. "restore" is handled separately.
 const ONBOARDING_WINDOW_SIZE_KEYS = {
@@ -1674,6 +1686,8 @@ class WindowManager {
     this._onboardingWindowMode = null;
     this._onboardingWindowState = null;
 
+    this._preMeetingBounds = null;
+    this._trackControlPanelMinimum(this.controlPanelWindow);
     this.registerExternalLinkHandlers(this.controlPanelWindow, true);
 
     // Nothing else shows this window: ready-to-show deliberately doesn't, so the
@@ -2278,6 +2292,37 @@ class WindowManager {
     });
   }
 
+  _trackControlPanelMinimum(win) {
+    const refit = () => {
+      if (win.isDestroyed() || win.isMinimized()) return;
+      const bounds = win.getBounds();
+      const { workArea } = screen.getDisplayMatching(bounds);
+      const [width, height] = panelMinimum(
+        workArea,
+        Boolean(this._preMeetingBounds),
+        this._onboardingWindowMode
+      );
+      const [currentWidth, currentHeight] = win.getMinimumSize();
+      if (currentWidth !== width || currentHeight !== height) win.setMinimumSize(width, height);
+      if (win.isMaximized() || win.isFullScreen()) return;
+      if (bounds.width < width || bounds.height < height) {
+        const next = {
+          ...bounds,
+          width: Math.max(width, bounds.width),
+          height: Math.max(height, bounds.height),
+        };
+        win.setBounds(clampedBounds(next, workArea));
+      }
+    };
+    refit();
+    win.on(process.platform === "linux" ? "move" : "moved", refit);
+    win.on("restore", refit);
+    for (const event of DISPLAY_EVENTS) screen.on(event, refit);
+    win.once("closed", () => {
+      for (const event of DISPLAY_EVENTS) screen.removeListener(event, refit);
+    });
+  }
+
   // Compact onboarding starts at smaller bounds, but every mode exposes the
   // complete window-control contract so a frameless window never traps the
   // user in setup.
@@ -2290,12 +2335,8 @@ class WindowManager {
     // Floor at the mode's canonical size so no step renders below the bounds
     // it was designed for — clamped to the work area, or a 1366x768-class
     // display could never fit (and setContentBounds would fight the minimum).
-    const floor = ONBOARDING_WINDOW_SIZES[ONBOARDING_WINDOW_SIZE_KEYS[mode]];
     const { workArea } = screen.getDisplayMatching(win.getBounds());
-    win.setMinimumSize(
-      Math.min(floor.width, workArea.width),
-      Math.min(floor.height, workArea.height)
-    );
+    win.setMinimumSize(...panelMinimum(workArea, false, mode));
     if (process.platform === "darwin" && typeof win.setWindowButtonVisibility === "function") {
       win.setWindowButtonVisibility(true);
     }
@@ -2322,9 +2363,6 @@ class WindowManager {
       // chrome state below must still be restored and the tracking cleared —
       // refusing outright left setFullScreenable(false) and onboarding's
       // minimum-size floor on the control panel for the rest of its life.
-      if (!win.isFullScreen() && !win.isMaximized() && this._onboardingRestoreBounds) {
-        win.setContentBounds(clampedBounds(this._onboardingRestoreBounds, workArea), true);
-      }
       const state = this._onboardingWindowState;
       if (state) {
         win.setResizable(state.resizable);
@@ -2332,13 +2370,17 @@ class WindowManager {
         win.setMaximizable(state.maximizable);
         win.setClosable(state.closable);
         win.setFullScreenable(state.fullscreenable);
-        if (state.minimumSize) win.setMinimumSize(...state.minimumSize);
+      }
+      this._onboardingWindowMode = null;
+      // Drop the setup floor before resizing back to a smaller panel.
+      win.setMinimumSize(...panelMinimum(workArea, Boolean(this._preMeetingBounds)));
+      if (!win.isFullScreen() && !win.isMaximized() && this._onboardingRestoreBounds) {
+        win.setContentBounds(clampedBounds(this._onboardingRestoreBounds, workArea), true);
       }
       if (process.platform === "darwin" && typeof win.setWindowButtonVisibility === "function") {
         win.setWindowButtonVisibility(true);
       }
       this._onboardingRestoreBounds = null;
-      this._onboardingWindowMode = null;
       this._onboardingWindowState = null;
       this._showControlPanel({ onlyBeforeFirstShow: true });
       return true;
@@ -2352,13 +2394,14 @@ class WindowManager {
         maximizable: win.isMaximizable(),
         closable: win.isClosable(),
         fullscreenable: win.isFullScreenable(),
-        minimumSize: win.getMinimumSize(),
       };
     }
 
+    const unchanged = this._onboardingWindowMode === mode;
+    this._onboardingWindowMode = mode;
     this._applyOnboardingWindowChrome(win, mode);
 
-    if (this._onboardingWindowMode === mode) {
+    if (unchanged) {
       this._showControlPanel({ onlyBeforeFirstShow: true });
       return true;
     }
@@ -2371,13 +2414,11 @@ class WindowManager {
       current.width === next.width &&
       current.height === next.height
     ) {
-      this._onboardingWindowMode = mode;
       this._showControlPanel({ onlyBeforeFirstShow: true });
       return true;
     }
 
     win.setContentBounds(next, true);
-    this._onboardingWindowMode = mode;
     this._showControlPanel({ onlyBeforeFirstShow: true });
     return true;
   }
@@ -2907,7 +2948,9 @@ class WindowManager {
     if (!this._preMeetingBounds) this._preMeetingBounds = win.getBounds();
     const display = screen.getPrimaryDisplay();
     const workArea = display.workArea;
-    const width = Math.round(workArea.width / 3);
+    const minimum = panelMinimum(workArea, true);
+    win.setMinimumSize(...minimum);
+    const width = Math.max(minimum[0], Math.round(workArea.width / 3));
     win.setBounds({
       x: workArea.x + workArea.width - width,
       y: workArea.y,
@@ -2920,12 +2963,15 @@ class WindowManager {
   restoreControlPanelFromMeetingMode() {
     const win = this.controlPanelWindow;
     if (!win || win.isDestroyed()) return;
-    if (this._preMeetingBounds) {
-      win.setBounds(this._preMeetingBounds);
-      this._preMeetingBounds = null;
+    const previous = this._preMeetingBounds;
+    this._preMeetingBounds = null;
+    const { workArea } = screen.getDisplayMatching(previous ?? win.getBounds());
+    win.setMinimumSize(...panelMinimum(workArea, false));
+    if (previous) {
+      win.setBounds(clampedBounds(previous, workArea));
     } else {
       const { width, height } = CONTROL_PANEL_CONFIG;
-      win.setSize(width, height);
+      win.setSize(Math.min(width, workArea.width), Math.min(height, workArea.height));
       win.center();
     }
   }
