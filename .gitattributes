@@ -1,0 +1,5 @@
+patches/*.patch text eol=lf
+model-registry/** text eol=lf
+src/models/*.json text eol=lf
+src/models/registry* text eol=lf
+*.sh text eol=lf

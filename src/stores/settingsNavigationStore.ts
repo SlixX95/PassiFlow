@@ -1,0 +1,172 @@
+import { createStore } from "zustand/vanilla";
+import type { VocabularyView } from "../components/controlPanelNav";
+import {
+  LEGACY_SUB_TAB,
+  resolveSettingsSection,
+  type SettingsSectionType,
+} from "../lib/settingsNav";
+
+export type { SettingsSectionType };
+export const SPEECH_TABS = ["dictation", "noteRecording", "upload"] as const;
+export type SpeechTab = (typeof SPEECH_TABS)[number];
+export const LLM_TABS = [
+  "dictationCleanup",
+  "dictationAgent",
+  "dictationTranslation",
+  "noteFormatting",
+  "chatIntelligence",
+] as const;
+export type LlmTab = (typeof LLM_TABS)[number];
+export const AGENT_LLM_TABS = new Set<LlmTab>(["dictationAgent", "chatIntelligence"]);
+
+const LLM_KEY = "settings.llmsTab";
+const SPEECH_KEY = "settings.speechToTextTab";
+
+function readTab(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function persistTab(key: string, tab: string): boolean {
+  try {
+    const value = JSON.stringify(tab);
+    if (localStorage.getItem(key) !== value) localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.error(`Error setting localStorage key "${key}":`, error);
+    return false;
+  }
+}
+function speechTab(value: unknown): SpeechTab {
+  return SPEECH_TABS.includes(value as SpeechTab) ? (value as SpeechTab) : "dictation";
+}
+function llmTab(value: unknown, agentAllowed: boolean): LlmTab {
+  return LLM_TABS.includes(value as LlmTab) &&
+    (agentAllowed || !AGENT_LLM_TABS.has(value as LlmTab))
+    ? (value as LlmTab)
+    : "dictationCleanup";
+}
+
+interface NavigationState {
+  section: SettingsSectionType | null;
+  requestedSubTab: string | null;
+  speechTab: SpeechTab | null;
+  llmTab: LlmTab | null;
+  gpuBannerDismissed: boolean;
+  dismissGpuBanner: () => void;
+  openSettings: (section?: string, subTab?: string) => void;
+  setSettingsOpen: (open: boolean) => void;
+  selectSpeechTab: (tab: string) => void;
+  selectLlmTab: (tab: string) => void;
+  reconcilePolicy: () => void;
+  persistCurrentTab: () => void;
+  // Views the control panel owns, registered by it while mounted.
+  openIntegrations: ((section: string) => void) | null;
+  openVocabulary: ((view: VocabularyView) => void) | null;
+}
+
+// A private instance belongs to one host. Construction reads but never writes
+// preferences, so a StrictMode initializer may safely allocate it twice.
+export function createSettingsNavigationStore(
+  initialSection?: string,
+  readAgentAllowed: () => boolean = () => true,
+  onNamedNavigation?: () => void
+) {
+  const initial: Pick<NavigationState, "section" | "requestedSubTab" | "speechTab" | "llmTab"> = {
+    section: null,
+    requestedSubTab: null,
+    speechTab: null,
+    llmTab: null,
+  };
+  const prepare = (
+    current: typeof initial,
+    request: string | undefined,
+    explicitSubTab?: string
+  ): typeof initial => {
+    const section = resolveSettingsSection(request);
+    const requestedSub = explicitSubTab ?? (request ? LEGACY_SUB_TAB[request] : undefined) ?? null;
+    const nextSpeechTab =
+      section === "speechToText"
+        ? speechTab(requestedSub ?? current.speechTab ?? readTab(SPEECH_KEY))
+        : current.speechTab;
+    const nextLlmTab =
+      section === "llms"
+        ? llmTab(requestedSub ?? current.llmTab ?? readTab(LLM_KEY), readAgentAllowed())
+        : current.llmTab;
+    return {
+      section,
+      requestedSubTab:
+        section === "speechToText" && requestedSub
+          ? nextSpeechTab
+          : section === "llms" && requestedSub
+            ? nextLlmTab
+            : requestedSub,
+      speechTab: nextSpeechTab,
+      llmTab: nextLlmTab,
+    };
+  };
+  const state = initialSection ? prepare(initial, initialSection) : initial;
+  return createStore<NavigationState>()((set, get) => ({
+    ...state,
+    openIntegrations: null,
+    openVocabulary: null,
+    gpuBannerDismissed: (() => {
+      try {
+        return localStorage.getItem("gpuBannerDismissedUnified") === "true";
+      } catch {
+        return false;
+      }
+    })(),
+    dismissGpuBanner: () => {
+      set({ gpuBannerDismissed: true });
+      try {
+        localStorage.setItem("gpuBannerDismissedUnified", "true");
+      } catch (error) {
+        console.error('Error setting localStorage key "gpuBannerDismissedUnified":', error);
+      }
+    },
+    openSettings: (request, subTab) => {
+      const current = get();
+      if (!request && current.section !== null) return;
+      if (request) onNamedNavigation?.();
+      set(prepare(current, request, subTab));
+      get().persistCurrentTab();
+    },
+    setSettingsOpen: (open) => {
+      if (open) get().openSettings();
+      else set(initial);
+    },
+    selectSpeechTab: (requested) => {
+      if (get().section === null) return;
+      const next = speechTab(requested);
+      if (persistTab(SPEECH_KEY, next)) set({ speechTab: next });
+    },
+    selectLlmTab: (requested) => {
+      if (get().section === null) return;
+      const next = llmTab(requested, readAgentAllowed());
+      if (persistTab(LLM_KEY, next)) set({ llmTab: next });
+    },
+    reconcilePolicy: () => {
+      const current = get().llmTab;
+      if (current && !readAgentAllowed() && AGENT_LLM_TABS.has(current)) {
+        set({
+          llmTab: "dictationCleanup",
+          requestedSubTab:
+            get().requestedSubTab && AGENT_LLM_TABS.has(get().requestedSubTab as LlmTab)
+              ? "dictationCleanup"
+              : get().requestedSubTab,
+        });
+        persistTab(LLM_KEY, "dictationCleanup");
+      }
+    },
+    persistCurrentTab: () => {
+      const current = get();
+      if (current.section === "speechToText" && current.speechTab)
+        persistTab(SPEECH_KEY, current.speechTab);
+      if (current.section === "llms" && current.llmTab) persistTab(LLM_KEY, current.llmTab);
+    },
+  }));
+}
+export type SettingsNavigationStore = ReturnType<typeof createSettingsNavigationStore>;

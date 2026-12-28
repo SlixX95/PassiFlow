@@ -1,0 +1,1076 @@
+{
+  "components": [
+    {
+      "id": "electron",
+      "name": "Electron",
+      "version": "43.8.3",
+      "license": "MIT",
+      "source": "https://github.com/electron/electron/tree/1c0ee213f150fc4a0d06304dcedabd9b2e8ce0f7",
+      "usedIn": "application runtime",
+      "note": "Chromium, Node.js and Electron's LGPL FFmpeg library are covered by LICENSES.chromium.html.",
+      "texts": [
+        {
+          "file": "electron-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/electron/electron/1c0ee213f150fc4a0d06304dcedabd9b2e8ce0f7/LICENSE",
+          "sha256": "5154e165bd6c2cc0cfbcd8916498c7abab0497923bafcd5cb07673fe8480087d"
+        }
+      ]
+    },
+    {
+      "id": "nsis",
+      "name": "NSIS installer runtime",
+      "version": "3.0.4.1 (electron-builder bundle)",
+      "license": "Zlib AND bzip2-1.0.6 AND CPL-1.0",
+      "source": "https://github.com/NSIS-Dev/nsis/tree/v304",
+      "usedIn": "Windows installer",
+      "platforms": ["win32"],
+      "texts": [
+        {
+          "file": "nsis-COPYING.txt",
+          "origin": "https://raw.githubusercontent.com/NSIS-Dev/nsis/v304/COPYING",
+          "sha256": "ca55a5185240ecd93ef4333cc611f96e068fa73d475b1d2a1bfdcdd51a1de632"
+        }
+      ]
+    },
+    {
+      "id": "whisper-cpp",
+      "name": "whisper.cpp server (OpenWhispr fork)",
+      "version": "0.0.12",
+      "license": "MIT",
+      "source": "https://github.com/OpenWhispr/whisper.cpp/tree/bf92c2804785cf30190d59b011425f0484b6c7f8",
+      "usedIn": "bin/whisper-server-*",
+      "pins": [
+        {
+          "file": "src/helpers/whisperCppRelease.js",
+          "contains": "\"0.0.12\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "whisper-cpp-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/OpenWhispr/whisper.cpp/bf92c2804785cf30190d59b011425f0484b6c7f8/LICENSE",
+          "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+        }
+      ]
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp server",
+      "version": "b12110",
+      "license": "MIT",
+      "source": "https://github.com/ggml-org/llama.cpp/tree/cd959bae99ff4bed22bef2604f45241c09bbb8c8",
+      "usedIn": "bin/llama",
+      "pins": [
+        {
+          "file": "src/helpers/llamaCppRelease.js",
+          "contains": "\"b12110\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "llama-cpp-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/LICENSE",
+          "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+        },
+        {
+          "file": "llama-cpp-rotate-bits-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/vendor/hash/rotate-bits/LICENSE.md",
+          "sha256": "ca0b44aec101afb6b46f4c39b23369fa06a64fb9c0add37c2689d702156fee55"
+        },
+        {
+          "file": "llama-cpp-sha256-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/vendor/hash/sha256/LICENSE",
+          "sha256": "b81d0022ca6367918c67b57e9647d3513ee58809fd4b0ef0b3492f1356bced25"
+        },
+        {
+          "file": "llama-cpp-xxhash-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/vendor/hash/xxhash/LICENSE",
+          "sha256": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+        },
+        {
+          "file": "llama-cpp-ui-big-integer-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/ui/src/lib/vendors/big-integer/LICENSE",
+          "sha256": "88d9b4eb60579c191ec391ca04c16130572d7eedc4a86daa58bf28c6e14c9bcd"
+        },
+        {
+          "file": "llama-cpp-ui-decimal-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/ui/src/lib/vendors/decimal.js/LICENCE.md",
+          "sha256": "528c29f424e6304e1dbda234067aa77d51c01202b1987d2cc2160473442f6035"
+        },
+        {
+          "file": "llama-cpp-ui-nerdamer-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/ui/src/lib/vendors/nerdamer-prime/LICENSE",
+          "sha256": "c9f52548869a0a2e63a7100055c54cebf36b9327c8fc2da7cf9ca8dddc2f1cca"
+        }
+      ]
+    },
+    {
+      "id": "cpp-httplib",
+      "name": "cpp-httplib",
+      "version": "as vendored by llama.cpp b12110 and whisper.cpp 0.0.12",
+      "license": "MIT",
+      "source": "https://github.com/yhirose/cpp-httplib",
+      "usedIn": "bin/llama, bin/whisper-server-*",
+      "texts": [
+        {
+          "file": "cpp-httplib-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/vendor/cpp-httplib/LICENSE",
+          "sha256": "f8c53951438545b8ed61176d9071bd1039e81502f9ec9590b85ccd5c71a08473"
+        }
+      ]
+    },
+    {
+      "id": "nlohmann-json",
+      "name": "JSON for Modern C++",
+      "version": "3.12.0 (sherpa-onnx); vendored copies in llama.cpp and whisper.cpp",
+      "license": "MIT",
+      "source": "https://github.com/nlohmann/json/tree/v3.12.0",
+      "usedIn": "bin/llama, bin/whisper-server-*, bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "nlohmann-json-LICENSE.txt",
+          "origin": "https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz",
+          "sha256": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86"
+        }
+      ]
+    },
+    {
+      "id": "miniaudio",
+      "name": "miniaudio",
+      "version": "as vendored",
+      "license": "Unlicense OR MIT-0",
+      "source": "https://github.com/mackron/miniaudio",
+      "usedIn": "bin/llama, bin/whisper-server-*",
+      "texts": [
+        {
+          "file": "miniaudio-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/mackron/miniaudio/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6/LICENSE",
+          "sha256": "1d13e0cd56bb6bff8c66eb67084765fbefddcfd931922d2a75c072a9efb7cde9"
+        }
+      ]
+    },
+    {
+      "id": "stb",
+      "name": "stb",
+      "version": "as vendored",
+      "license": "MIT OR Unlicense",
+      "source": "https://github.com/nothings/stb",
+      "usedIn": "bin/llama, bin/whisper-server-*",
+      "texts": [
+        {
+          "file": "stb-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/LICENSE",
+          "sha256": "eb36e45c704dd0b59730115523e089b051852625b4db0a6fe76c991900af20e7"
+        }
+      ]
+    },
+    {
+      "id": "subprocess-h",
+      "name": "subprocess.h",
+      "version": "as vendored",
+      "license": "Unlicense",
+      "source": "https://github.com/sheredom/subprocess.h",
+      "usedIn": "bin/llama",
+      "texts": [
+        {
+          "file": "subprocess-h-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/sheredom/subprocess.h/dd21826d00b680e4ca0565f447ae4ef313fc4560/LICENSE",
+          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+        }
+      ]
+    },
+    {
+      "id": "boringssl",
+      "name": "BoringSSL",
+      "version": "0.20261020.0",
+      "license": "Apache-2.0 AND ISC AND OpenSSL",
+      "source": "https://boringssl.googlesource.com/boringssl/+/refs/tags/0.20261020.0",
+      "usedIn": "bin/llama",
+      "texts": [
+        {
+          "file": "boringssl-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/google/boringssl/0.20261020.0/LICENSE",
+          "sha256": "c9d230b5b6d2185409a6514aecf416b1198552769a4e8abde47521afc4895010"
+        }
+      ]
+    },
+    {
+      "id": "llvm-openmp",
+      "name": "LLVM OpenMP runtime",
+      "version": "as shipped with llama.cpp b12110",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://github.com/llvm/llvm-project/tree/main/openmp",
+      "usedIn": "bin/llama/libomp.dll",
+      "platforms": ["win32"],
+      "texts": [
+        {
+          "file": "llvm-openmp-LICENSE.txt",
+          "origin": "https://github.com/ggml-org/llama.cpp/releases/download/b12110/llama-b12110-bin-win-cpu-x64.zip",
+          "sha256": "fdad1758a9e1f9d5a81e18879b3406772115edc92c24bfa36b70c654f325e8e4"
+        }
+      ]
+    },
+    {
+      "id": "llama-cpp-ui",
+      "name": "llama.cpp web interface dependencies",
+      "version": "b12110",
+      "license": "MIT and others, listed per package",
+      "source": "https://github.com/ggml-org/llama.cpp/tree/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/ui",
+      "usedIn": "bin/llama",
+      "texts": [
+        {
+          "file": "llama-cpp-ui-NOTICES.txt",
+          "origin": "npm packages pinned by https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/ui/package-lock.json",
+          "sha256": "a0f97605d5aa9ae2ed718bb4df5ad862aa8292d323255344ad7f2f68ec2bb2d5"
+        }
+      ]
+    },
+    {
+      "id": "sherpa-onnx",
+      "name": "sherpa-onnx (no-tts build)",
+      "version": "1.13.8",
+      "license": "Apache-2.0",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/tree/11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf",
+      "usedIn": "bin/sherpa-onnx-*",
+      "pins": [
+        {
+          "file": "scripts/download-sherpa-onnx.js",
+          "contains": "SHERPA_ONNX_VERSION = \"1.13.8\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "sherpa-onnx-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "id": "asio",
+      "name": "Asio",
+      "version": "1.24.0",
+      "license": "BSL-1.0",
+      "source": "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-24-0.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "asio-LICENSE.txt",
+          "origin": "https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-24-0.tar.gz",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
+    },
+    {
+      "id": "cargs",
+      "name": "cargs",
+      "version": "1.0.3",
+      "license": "MIT",
+      "source": "https://github.com/likle/cargs/archive/refs/tags/v1.0.3.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "cargs-LICENSE.txt",
+          "origin": "https://github.com/likle/cargs/archive/refs/tags/v1.0.3.tar.gz",
+          "sha256": "11f8c29091c48f09225a088e6fd906f17b53235a69900fcf3fbc7a4c4816c7a9"
+        }
+      ]
+    },
+    {
+      "id": "eigen",
+      "name": "Eigen",
+      "version": "5.0.1",
+      "license": "MPL-2.0 AND BSD-3-Clause AND Apache-2.0",
+      "source": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "eigen-COPYING.MPL2.txt",
+          "origin": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+          "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+        },
+        {
+          "file": "eigen-COPYING.BSD.txt",
+          "origin": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+          "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb"
+        },
+        {
+          "file": "eigen-COPYING.MINPACK.txt",
+          "origin": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+          "sha256": "c87b7f8ee88f6195e91743820c00354833583aef091b72e2d4a49c8e28e798a0"
+        },
+        {
+          "file": "eigen-COPYING.APACHE.txt",
+          "origin": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+          "sha256": "8fae83faf0810de83f32636b2c97aaddaf7ae95008456e1e7f87cc6748214e95"
+        }
+      ]
+    },
+    {
+      "id": "hclust-cpp",
+      "name": "hclust-cpp",
+      "version": "2026-02-25",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/csukuangfj/hclust-cpp/archive/refs/tags/2026-02-25.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "hclust-cpp-LICENSE.txt",
+          "origin": "https://github.com/csukuangfj/hclust-cpp/archive/refs/tags/2026-02-25.tar.gz",
+          "sha256": "0d4b6932886aa9623d166c0738c425ba28f0a47d075c7524d06709fc40525cc8"
+        }
+      ]
+    },
+    {
+      "id": "kaldi-decoder",
+      "name": "kaldi-decoder",
+      "version": "0.3.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/k2-fsa/kaldi-decoder/archive/refs/tags/v0.3.0.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "kaldi-decoder-LICENSE.txt",
+          "origin": "https://github.com/k2-fsa/kaldi-decoder/archive/refs/tags/v0.3.0.tar.gz",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "id": "kaldi-native-fbank",
+      "name": "kaldi-native-fbank",
+      "version": "1.22.3",
+      "license": "Apache-2.0",
+      "source": "https://github.com/csukuangfj/kaldi-native-fbank/archive/refs/tags/v1.22.3.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "kaldi-native-fbank-LICENSE.txt",
+          "origin": "https://github.com/csukuangfj/kaldi-native-fbank/archive/refs/tags/v1.22.3.tar.gz",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "id": "openfst",
+      "name": "OpenFst",
+      "version": "1.8.5-2026-07-09",
+      "license": "Apache-2.0",
+      "source": "https://github.com/csukuangfj/openfst/archive/refs/tags/v1.8.5-2026-07-09.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "openfst-COPYING.txt",
+          "origin": "https://github.com/csukuangfj/openfst/archive/refs/tags/v1.8.5-2026-07-09.tar.gz",
+          "sha256": "4300529197035fd3452350718a0b8cee984e9412c9932d7f35fcde849fc97a4b"
+        }
+      ]
+    },
+    {
+      "id": "simple-sentencepiece",
+      "name": "simple-sentencepiece",
+      "version": "0.7",
+      "license": "Apache-2.0",
+      "source": "https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "simple-sentencepiece-LICENSE.txt",
+          "origin": "https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "id": "websocketpp",
+      "name": "WebSocket++",
+      "version": "b9aeec6",
+      "license": "BSD-3-Clause AND Zlib AND MIT",
+      "source": "https://github.com/zaphoyd/websocketpp/archive/b9aeec6eaf3d5610503439b4fae3581d9aff08e8.zip",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "websocketpp-COPYING.txt",
+          "origin": "https://github.com/zaphoyd/websocketpp/archive/b9aeec6eaf3d5610503439b4fae3581d9aff08e8.zip",
+          "sha256": "5ba81a1ed402517dce2581fa2d4042baf6a9c8ca0fe94fa6a7043ce6ab23064f"
+        }
+      ]
+    },
+    {
+      "id": "kissfft",
+      "name": "KISS FFT",
+      "version": "febd4ca",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/mborgerding/kissfft/tree/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "kissfft-COPYING.txt",
+          "origin": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/COPYING",
+          "sha256": "5a6a42c9495a3564ef0607288c85739caae12d9589c1399a0bd448830c87d5b2"
+        },
+        {
+          "file": "kissfft-BSD-3-Clause.txt",
+          "origin": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/LICENSES/BSD-3-Clause",
+          "sha256": "4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed"
+        }
+      ]
+    },
+    {
+      "id": "kaldifst",
+      "name": "kaldifst",
+      "version": "1.8.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/k2-fsa/kaldifst/tree/v1.8.0",
+      "usedIn": "bin/sherpa-onnx-*",
+      "texts": [
+        {
+          "file": "kaldifst-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/k2-fsa/kaldifst/v1.8.0/LICENSE",
+          "sha256": "355ae4e2df1e8df6fe838423f54b4d42c2181d53bda1bd7b7914b572a40ff654"
+        }
+      ]
+    },
+    {
+      "id": "onnxruntime-1.27.0",
+      "name": "ONNX Runtime",
+      "version": "1.27.0",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/onnxruntime/tree/8f0278c77bf44b0cc83c098c6c722b92a36ac4b5",
+      "usedIn": "node_modules/onnxruntime-node, -web, -common",
+      "pins": [
+        {
+          "file": "package.json",
+          "contains": "\"onnxruntime-node\": \"1.27.0\""
+        },
+        {
+          "file": "package.json",
+          "contains": "\"onnxruntime-web\": \"1.27.0\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "onnxruntime-1.27.0-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/microsoft/onnxruntime/8f0278c77bf44b0cc83c098c6c722b92a36ac4b5/LICENSE",
+          "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+        },
+        {
+          "file": "onnxruntime-1.27.0-ThirdPartyNotices.txt",
+          "origin": "https://raw.githubusercontent.com/microsoft/onnxruntime/8f0278c77bf44b0cc83c098c6c722b92a36ac4b5/ThirdPartyNotices.txt",
+          "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"
+        }
+      ]
+    },
+    {
+      "id": "onnxruntime-1.28.2",
+      "name": "ONNX Runtime",
+      "version": "1.28.2",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/onnxruntime/tree/33ca9628233dc8f002435e868d4c2e9f82766ca1",
+      "usedIn": "bin/sherpa-onnx-*",
+      "pins": [
+        {
+          "file": "scripts/download-sherpa-onnx.js",
+          "contains": "SHERPA_ONNX_VERSION = \"1.13.8\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "onnxruntime-1.28.2-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/microsoft/onnxruntime/33ca9628233dc8f002435e868d4c2e9f82766ca1/LICENSE",
+          "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+        },
+        {
+          "file": "onnxruntime-1.27.0-ThirdPartyNotices.txt",
+          "origin": "https://raw.githubusercontent.com/microsoft/onnxruntime/33ca9628233dc8f002435e868d4c2e9f82766ca1/ThirdPartyNotices.txt",
+          "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"
+        }
+      ]
+    },
+    {
+      "id": "directml",
+      "name": "DirectML",
+      "version": "1.15.4",
+      "license": "Microsoft Software License Terms (proprietary, redistributable)",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg",
+      "usedIn": "node_modules/onnxruntime-node (DirectML.dll)",
+      "platforms": ["win32"],
+      "texts": [
+        {
+          "file": "directml-LICENSE.txt",
+          "origin": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg",
+          "sha256": "54dd0ae48fd1c6e948fa651b9dbd309adb55fa339e608549d0a7058e9f6e59ad"
+        },
+        {
+          "file": "directml-LICENSE-CODE.txt",
+          "origin": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg",
+          "sha256": "7c77a44a8acd9b41fdc209864a8016b3d430b5d0e09309818d5b7444336df744"
+        },
+        {
+          "file": "directml-ThirdPartyNotices.txt",
+          "origin": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg",
+          "sha256": "93fa06040ce5557126783ac6f3481a5472043f76dbfe213e1c6d17be3db643da"
+        }
+      ]
+    },
+    {
+      "id": "directx-shader-compiler",
+      "name": "DirectX Shader Compiler",
+      "version": "1.8.2502",
+      "license": "NCSA AND MIT; dxil.dll under Microsoft terms",
+      "source": "https://github.com/microsoft/DirectXShaderCompiler/tree/v1.8.2502",
+      "usedIn": "node_modules/onnxruntime-node (dxcompiler.dll, dxil.dll)",
+      "platforms": ["win32"],
+      "texts": [
+        {
+          "file": "directx-shader-compiler-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/v1.8.2502/LICENSE.TXT",
+          "sha256": "27a49e35d1da96eba18fba54bc882667ff0ff8c0254f16f2b6e165d605ba7df8"
+        },
+        {
+          "file": "directx-shader-compiler-ThirdPartyNotices.txt",
+          "origin": "https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/v1.8.2502/ThirdPartyNotices.txt",
+          "sha256": "19512a5d0a015ef16d167272c164da49a604614a786206212a80ad486ed0be6d"
+        }
+      ]
+    },
+    {
+      "id": "qdrant",
+      "name": "Qdrant",
+      "version": "1.20.1",
+      "license": "Apache-2.0",
+      "source": "https://github.com/qdrant/qdrant/tree/95d89e51427f4217bf7b496e039ef0a069ebe342",
+      "usedIn": "bin/qdrant-*",
+      "pins": [
+        {
+          "file": "scripts/download-qdrant.js",
+          "contains": "\"v1.20.1\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "qdrant-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/qdrant/qdrant/95d89e51427f4217bf7b496e039ef0a069ebe342/LICENSE",
+          "sha256": "210b508429e913d9de5301f90508bc2cbf5b2281de5b45e607c04d58f0f3bd8f"
+        }
+      ]
+    },
+    {
+      "id": "qdrant-crates",
+      "name": "Rust crates in Qdrant",
+      "version": "1.20.1",
+      "license": "MIT, Apache-2.0 and others, listed per crate",
+      "source": "https://github.com/qdrant/qdrant/blob/95d89e51427f4217bf7b496e039ef0a069ebe342/Cargo.lock",
+      "usedIn": "bin/qdrant-*",
+      "pins": [
+        {
+          "file": "scripts/download-qdrant.js",
+          "contains": "\"v1.20.1\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "qdrant-crates-NOTICES.txt",
+          "origin": "https://raw.githubusercontent.com/qdrant/qdrant/95d89e51427f4217bf7b496e039ef0a069ebe342/Cargo.lock",
+          "sha256": "4ae72a9b6dcc51dbd1858040f85ea98db59e62cc382c29483fd3a3efd58e6d4a"
+        }
+      ]
+    },
+    {
+      "id": "webrtc",
+      "name": "WebRTC audio processing",
+      "version": "08f235e",
+      "license": "BSD-3-Clause and others",
+      "source": "https://chromium.googlesource.com/chromiumos/third_party/webrtc-apm/+/08f235eba0c247f8929045adb090d0b0445cf8ea",
+      "usedIn": "bin/meeting-aec-helper-*",
+      "pins": [
+        {
+          "file": "scripts/lib/meeting-aec-build.js",
+          "contains": "08f235eba0c247f8929045adb090d0b0445cf8ea"
+        }
+      ],
+      "texts": [
+        {
+          "file": "webrtc-ooura-LICENSE.txt",
+          "origin": "https://chromium.googlesource.com/chromiumos/third_party/webrtc-apm/+/08f235eba0c247f8929045adb090d0b0445cf8ea/common_audio/third_party/ooura/LICENSE",
+          "sha256": "25b7731b70c77ecd5f3bb19303fbaa99be18860f81d44f71da670fdcd04829db"
+        },
+        {
+          "file": "webrtc-spl-sqrt-floor-LICENSE.txt",
+          "origin": "https://chromium.googlesource.com/chromiumos/third_party/webrtc-apm/+/08f235eba0c247f8929045adb090d0b0445cf8ea/common_audio/third_party/spl_sqrt_floor/LICENSE",
+          "sha256": "41d791701e3e1c1073470403de7e342442d1e6a2af72681023b13a2f45f2125c"
+        },
+        {
+          "file": "webrtc-fft-LICENSE.txt",
+          "origin": "https://chromium.googlesource.com/chromiumos/third_party/webrtc-apm/+/08f235eba0c247f8929045adb090d0b0445cf8ea/modules/third_party/fft/LICENSE",
+          "sha256": "6fdbabd2c95c5efc6f1e46175278239afb9343120a3022ed0e0cb04267a6aeb3"
+        },
+        {
+          "file": "webrtc-pffft-LICENSE.txt",
+          "origin": "https://chromium.googlesource.com/chromiumos/third_party/webrtc-apm/+/08f235eba0c247f8929045adb090d0b0445cf8ea/third_party/pffft/LICENSE",
+          "sha256": "a46200592eb193853527250da098e6bb0c75424e7a2c7db8da526c4f301c3d88"
+        },
+        {
+          "file": "webrtc-rnnoise-COPYING.txt",
+          "origin": "https://chromium.googlesource.com/chromiumos/third_party/webrtc-apm/+/08f235eba0c247f8929045adb090d0b0445cf8ea/third_party/rnnoise/COPYING",
+          "sha256": "e2f59ff41d9d03adc3dcf3deff170f8c8cf4a6eb4a9b174762a7656d23200ffa"
+        },
+        {
+          "file": "webrtc-LICENSE.txt",
+          "origin": "https://webrtc.googlesource.com/src/+/refs/heads/main/LICENSE?format=TEXT",
+          "sha256": "ab00a482b6a3902e40211b43c5d0441962ea99b6cc7c25c0f243fa270b78d482"
+        },
+        {
+          "file": "webrtc-PATENTS.txt",
+          "origin": "https://webrtc.googlesource.com/src/+/refs/heads/main/PATENTS?format=TEXT",
+          "sha256": "01462e2068d1a04c2274f3389773014c14ed9bc3446b28303543bd3e3c064145"
+        }
+      ]
+    },
+    {
+      "id": "abseil-cpp",
+      "name": "Abseil C++",
+      "version": "9ac7062",
+      "license": "Apache-2.0",
+      "source": "https://github.com/abseil/abseil-cpp/tree/9ac7062b1860d895fb5a8cbf58c3e9ef8f674b5f",
+      "usedIn": "bin/meeting-aec-helper-*",
+      "pins": [
+        {
+          "file": "scripts/lib/meeting-aec-build.js",
+          "contains": "9ac7062b1860d895fb5a8cbf58c3e9ef8f674b5f"
+        }
+      ],
+      "texts": [
+        {
+          "file": "abseil-cpp-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/abseil/abseil-cpp/9ac7062b1860d895fb5a8cbf58c3e9ef8f674b5f/LICENSE",
+          "sha256": "c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7"
+        }
+      ]
+    },
+    {
+      "id": "fluidaudio",
+      "name": "FluidAudio",
+      "version": "0.18.5",
+      "license": "Apache-2.0",
+      "source": "https://github.com/FluidInference/FluidAudio/tree/84f3724aa6fd7b53cb90360270acdf0276665fb4",
+      "usedIn": "bin/parakeet-coreml-*",
+      "platforms": ["darwin"],
+      "pins": [
+        {
+          "file": "scripts/build-macos-parakeet-coreml.js",
+          "contains": "84f3724aa6fd7b53cb90360270acdf0276665fb4"
+        }
+      ],
+      "note": "PassiFlow builds a patched copy; the patch is in scripts/build-macos-parakeet-coreml.js.",
+      "texts": [
+        {
+          "file": "fluidaudio-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "file": "fluidaudio-fastcluster-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/ThirdPartyLicenses/fastcluster-LICENSE.md",
+          "sha256": "67594dbe4a7477719c8160373e7767c2c319ef966a6042f76846a18af02cde0a"
+        },
+        {
+          "file": "fluidaudio-vbx-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/ThirdPartyLicenses/vbx-LICENSE.md",
+          "sha256": "08e57fdb5187c816e937916f1e176aadb400ca76f4b3b493d69730ec8f10dd80"
+        },
+        {
+          "file": "fluidaudio-NemoTextProcessing-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/ThirdPartyLicenses/NemoTextProcessing-LICENSE.md",
+          "sha256": "300a31d86c7c5d809f0adc00ef7d35259226acc7e412b9767cd3029a3395c50e"
+        },
+        {
+          "file": "fluidaudio-JapaneseG2P-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/ThirdPartyLicenses/JapaneseG2P-LICENSE.md",
+          "sha256": "cb82031f608b056ffb378073d15fd840e070a1dd3063f8975556f9536d447103"
+        },
+        {
+          "file": "fluidaudio-KokoroAneSpanishFrenchG2P-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/ThirdPartyLicenses/KokoroAneSpanishFrenchG2P-LICENSE.md",
+          "sha256": "82b80894661fb61209fc39f91bb50b2ed5d0c8628f9d1460ccc853b8bcf12043"
+        },
+        {
+          "file": "fluidaudio-LuxTtsEnglishG2P-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FluidInference/FluidAudio/84f3724aa6fd7b53cb90360270acdf0276665fb4/ThirdPartyLicenses/LuxTtsEnglishG2P-LICENSE.md",
+          "sha256": "fcc64d3ff0d8925bf5afbfd55d188b50db6ecbe2fd908b432638c403c0a9688c"
+        }
+      ]
+    },
+    {
+      "id": "yt-dlp",
+      "name": "yt-dlp standalone executable",
+      "version": "2026.07.04",
+      "license": "GPL-3.0-or-later (combined executable); Unlicense (yt-dlp itself)",
+      "source": "https://github.com/yt-dlp/yt-dlp/tree/fdec00e0bf530dc6c3cc7b1dd780e95d9ae460e9",
+      "usedIn": "bin/yt-dlp-*",
+      "pins": [
+        {
+          "file": "scripts/download-yt-dlp.js",
+          "contains": "YT_DLP_VERSION = \"2026.07.04\""
+        }
+      ],
+      "texts": [
+        {
+          "file": "yt-dlp-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/fdec00e0bf530dc6c3cc7b1dd780e95d9ae460e9/LICENSE",
+          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+        },
+        {
+          "file": "yt-dlp-THIRD_PARTY_LICENSES.txt",
+          "origin": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/fdec00e0bf530dc6c3cc7b1dd780e95d9ae460e9/THIRD_PARTY_LICENSES.txt",
+          "sha256": "578ffc07e0de3e1cfc39847e7ee844379fb8010689721ba40b158de47b21081a"
+        },
+        {
+          "file": "yt-dlp-openssl-1.1.1-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/openssl/openssl/OpenSSL_1_1_1t/LICENSE",
+          "sha256": "10e220f0703442e654fcb4d5d78d3c4cff7d124d327ebd6e6800c6a00327cbd7"
+        }
+      ],
+      "note": "The Windows executable contains OpenSSL 1.1.1 (libssl-1_1.dll), although the upstream license list names OpenSSL 3.",
+      "privateOnly": true
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg static executable",
+      "version": "6.1.1-essentials_build-www.gyan.dev (ffmpeg-static b6.1.1, Windows x64)",
+      "license": "GPL-3.0-or-later",
+      "source": "https://github.com/FFmpeg/FFmpeg/tree/e38092ef9395d7049f871ef4d5411eb410e283e0",
+      "usedIn": "node_modules/ffmpeg-static",
+      "pins": [
+        {
+          "file": "package-lock.json",
+          "contains": "ffmpeg-static-5.3.0.tgz"
+        }
+      ],
+      "texts": [
+        {
+          "file": "ffmpeg-GPL-3.0.txt",
+          "origin": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/win32-x64.LICENSE",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "file": "ffmpeg-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/e38092ef9395d7049f871ef4d5411eb410e283e0/LICENSE.md",
+          "sha256": "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2"
+        },
+        {
+          "file": "ffmpeg-build-configuration.txt",
+          "origin": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/win32-x64.README",
+          "sha256": "fbe637a8d570dc97be9197eb7667931e9c25a6b409e62d03efd5cc5e6e015c1d"
+        }
+      ],
+      "platforms": ["win32"],
+      "privateOnly": true
+    },
+    {
+      "id": "napi-rs-keyring",
+      "name": "@napi-rs/keyring native module",
+      "version": "1.3.0",
+      "license": "MIT",
+      "source": "https://github.com/Brooooooklyn/keyring-node/tree/e46be75c3ba8d5fde6b88a17c6153b87ffe4b946",
+      "usedIn": "node_modules/@napi-rs/keyring-*",
+      "pins": [
+        {
+          "file": "package-lock.json",
+          "contains": "keyring-1.3.0.tgz"
+        }
+      ],
+      "texts": [
+        {
+          "file": "napi-rs-keyring-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/Brooooooklyn/keyring-node/e46be75c3ba8d5fde6b88a17c6153b87ffe4b946/LICENSE",
+          "sha256": "02965ed67e29f871a53f7a7afa593a0ddc8020f86ccce0faaf1aa59215b5269e"
+        }
+      ]
+    },
+    {
+      "id": "all-minilm-l6-v2",
+      "name": "all-MiniLM-L6-v2 embedding model",
+      "version": "downloaded from main at build time",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+      "usedIn": "bin/all-MiniLM-L6-v2",
+      "texts": [
+        {
+          "file": "all-minilm-l6-v2-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/huggingface/sentence-transformers/v5.0.0/LICENSE",
+          "sha256": "624b030fd62b8b989dd502d5bb6322cbc0dbb524ab9c9708f32efe33d7275735"
+        }
+      ]
+    },
+    {
+      "id": "pyannote-segmentation",
+      "name": "pyannote segmentation 3.0 model",
+      "version": "3.0",
+      "license": "MIT",
+      "source": "https://huggingface.co/pyannote/segmentation-3.0",
+      "usedIn": "bin/diarization-models",
+      "texts": [
+        {
+          "file": "pyannote-segmentation-LICENSE.txt",
+          "origin": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
+          "sha256": "14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba"
+        }
+      ]
+    },
+    {
+      "id": "silero-vad",
+      "name": "Silero VAD models",
+      "version": "model file",
+      "license": "MIT",
+      "source": "https://github.com/snakers4/silero-vad",
+      "usedIn": "bin/whisper-vad, bin/diarization-models",
+      "texts": [
+        {
+          "file": "silero-vad-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/LICENSE",
+          "sha256": "51c19c8be941a3fb00ccf58f0bf9053de9f7237a0b37327896eabad32dffe873"
+        }
+      ]
+    },
+    {
+      "id": "3d-speaker",
+      "name": "3D-Speaker CAM++ speaker model",
+      "version": "model file",
+      "license": "Apache-2.0",
+      "source": "https://github.com/modelscope/3D-Speaker",
+      "usedIn": "bin/diarization-models",
+      "texts": [
+        {
+          "file": "3d-speaker-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/modelscope/3D-Speaker/065629c313eaf1a01c65c640c46d77e61e9607b4/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "id": "pipecat",
+      "name": "Pipecat (ported Smart Turn feature extraction)",
+      "version": "ported source",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/pipecat-ai/pipecat",
+      "usedIn": "src/helpers/smartTurnFeatures.js",
+      "texts": [
+        {
+          "file": "pipecat-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/pipecat-ai/pipecat/7d96b511273d93a84ba1a1c762a89ea3a70477e1/LICENSE",
+          "sha256": "e31a733ecb79cbffafd5474e964e5eca15e0a0876a42b1d7253b51b198eb61aa"
+        }
+      ]
+    },
+    {
+      "id": "emojibase",
+      "name": "Emojibase data and Unicode CLDR",
+      "version": "emojibase-data 17.0.0",
+      "license": "MIT AND Unicode-3.0",
+      "source": "https://github.com/milesj/emojibase",
+      "usedIn": "renderer (src/data/emoji)",
+      "texts": [
+        {
+          "file": "emojibase-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/milesj/emojibase/eccb5b07e696cc06fc0903ceaf5f17e132a86461/LICENSE",
+          "sha256": "5c4e1582dcae9429a5d00ec0a64185c3a711f9757b2308fdf275d90b120f6149"
+        },
+        {
+          "file": "emojibase-unicode-LICENSE.txt",
+          "origin": "https://raw.githubusercontent.com/unicode-org/cldr/3d0650797424d10f79250c6b951fcd1d748c3835/LICENSE",
+          "sha256": "3c1daa06f24f8df995f571c2c26010f7d6e334c8d9cfdb153050b66896eff91a"
+        }
+      ]
+    },
+    {
+      "id": "msvc-runtime",
+      "name": "Microsoft Visual C++ runtime libraries",
+      "version": "as shipped with whisper.cpp 0.0.12",
+      "license": "Microsoft Visual Studio redistributable terms (proprietary)",
+      "source": "https://learn.microsoft.com/visualstudio/releases/2022/redistribution",
+      "usedIn": "bin (msvcp140, vcruntime140, vcruntime140_1, vcomp140)",
+      "platforms": ["win32"],
+      "note": "Microsoft provides these terms with Visual Studio; no separate text accompanies the DLLs.",
+      "texts": []
+    },
+    {
+      "id": "fastlist",
+      "name": "fastlist",
+      "version": "0.3.0",
+      "license": "MIT",
+      "source": "https://github.com/MarkTiedemann/fastlist",
+      "usedIn": "node_modules/ps-list/vendor",
+      "platforms": ["win32"],
+      "note": "Upstream publishes no license text; its README declares MIT.",
+      "texts": [
+        {
+          "file": "fastlist-LICENSE.txt",
+          "origin": "SPDX MIT template with the repository owner",
+          "sha256": "2a863e12bcfcebb69840539b63a04e6ae95b0a4b301181ed21418aa73d29eeab"
+        }
+      ]
+    }
+  ],
+  "npm": [
+    {
+      "packages": ["@ai-sdk/provider-utils"],
+      "license": "Apache-2.0",
+      "file": "npm/ai-sdk-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/vercel/ai/7309a128ddb74a5a4506331ce6a1b88b55e369c4/LICENSE and the Apache-2.0 text",
+      "sha256": "e1da6eb6467144a96daa0e11da2957c34f958d02c0dcc04ac247f28d641391cc"
+    },
+    {
+      "packages": [
+        "@aws-sdk/nested-clients",
+        "@aws-sdk/credential-provider-http",
+        "@aws-sdk/credential-provider-login"
+      ],
+      "license": "Apache-2.0",
+      "file": "npm/aws-sdk-js-v3-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/3f670697f99eca3cf2760ef6a872b013f48b153b/LICENSE",
+      "sha256": "4186c3f89c23f27b4c0caab574737c49ee5137c36a3c103484feaca4aeec2310"
+    },
+    {
+      "packages": [
+        "@napi-rs/keyring-darwin-arm64",
+        "@napi-rs/keyring-darwin-x64",
+        "@napi-rs/keyring-freebsd-x64",
+        "@napi-rs/keyring-linux-arm-gnueabihf",
+        "@napi-rs/keyring-linux-arm64-gnu",
+        "@napi-rs/keyring-linux-arm64-musl",
+        "@napi-rs/keyring-linux-riscv64-gnu",
+        "@napi-rs/keyring-linux-x64-gnu",
+        "@napi-rs/keyring-linux-x64-musl",
+        "@napi-rs/keyring-win32-arm64-msvc",
+        "@napi-rs/keyring-win32-ia32-msvc",
+        "@napi-rs/keyring-win32-x64-msvc"
+      ],
+      "license": "MIT",
+      "file": "npm/napi-rs-keyring-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/Brooooooklyn/keyring-node/e46be75c3ba8d5fde6b88a17c6153b87ffe4b946/LICENSE",
+      "sha256": "02965ed67e29f871a53f7a7afa593a0ddc8020f86ccce0faaf1aa59215b5269e"
+    },
+    {
+      "packages": ["onnxruntime-common", "onnxruntime-node", "onnxruntime-web"],
+      "license": "MIT",
+      "file": "npm/onnxruntime-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/microsoft/onnxruntime/8f0278c77bf44b0cc83c098c6c722b92a36ac4b5/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "packages": ["data-uri-to-buffer"],
+      "license": "MIT",
+      "file": "npm/data-uri-to-buffer-LICENSE.txt",
+      "origin": "README.md of data-uri-to-buffer 4.0.1",
+      "sha256": "9b7a157a0079ef346f3215b964071fa460d0dd251ca93cbf581bcc91595066ca"
+    },
+    {
+      "packages": ["agent-base"],
+      "license": "MIT",
+      "file": "npm/agent-base-LICENSE.txt",
+      "origin": "README.md of agent-base 6.0.2",
+      "sha256": "9392da8d1d2ccb224d60025fee4d6223ae0b863469fcd8c6b9461145723cf1c4"
+    },
+    {
+      "packages": ["https-proxy-agent"],
+      "license": "MIT",
+      "file": "npm/https-proxy-agent-LICENSE.txt",
+      "origin": "README.md of https-proxy-agent 5.0.1",
+      "sha256": "58f4074efa400c8397add18c6561d0a17e4721e24bfd1b4d1e8ca764a8cb3eca"
+    },
+    {
+      "packages": ["isarray"],
+      "license": "MIT",
+      "file": "npm/isarray-LICENSE.txt",
+      "origin": "README.md of isarray 1.0.0",
+      "sha256": "66aa9feab8bb39aceebd69f2a357015d57ceab486d3c7a19ff8d3d4110a6d101"
+    },
+    {
+      "packages": ["is-emoji-supported"],
+      "license": "MIT",
+      "file": "npm/is-emoji-supported-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/koala-interactive/is-emoji-supported/4afc4ca0a4ff406ef885287a0bfcb2906b965a9d/LICENSE.md",
+      "sha256": "ce3884d016c0b5fb93c2ec2107da9e9da30277ea75499f98ace38d5cc8a9e7cc"
+    },
+    {
+      "packages": ["html-parse-stringify"],
+      "license": "MIT",
+      "file": "npm/html-parse-stringify-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/HenrikJoreteg/html-parse-stringify/ada9e1448f34a57c17e7e23ba4af6d217e3d7baf/LICENSE",
+      "sha256": "f51aa7a410f3d3ff9352a5422b76c072588ac76b63861f59447502caeacacc16"
+    },
+    {
+      "packages": ["react-remove-scroll-bar"],
+      "license": "MIT",
+      "file": "npm/react-remove-scroll-bar-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/theKashey/react-remove-scroll-bar/40feef13e0eb9df430e0e425c5664de93dc2750b/LICENSE",
+      "sha256": "a79aae0c0f21990d9d963bb3c5a79cdcea9a46f8523ba55c58d7fe776b6ebc84"
+    },
+    {
+      "packages": ["shadcn-ui"],
+      "license": "MIT",
+      "file": "npm/shadcn-ui-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/shadcn-ui/ui/42c55c5e1be513ae0229df1a328816b6bd116e62/LICENSE.md",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f"
+    },
+    {
+      "packages": ["proxy-agent-negotiate"],
+      "license": "MIT",
+      "file": "npm/proxy-agent-negotiate-LICENSE.txt",
+      "origin": "https://raw.githubusercontent.com/TooTallNate/proxy-agents/a60afe46e78aaf612a248ea4ca34251c1739fec8/packages/agent-base/LICENSE",
+      "sha256": "71368fd0f5b4129191e9afcd1e1ef2dc89a9090d3e4d80bbab92dafd032b3bef",
+      "note": "The package has no license file; this is the text of a sibling package in the same repository."
+    },
+    {
+      "packages": ["lazy-val"],
+      "license": "MIT",
+      "file": "npm/lazy-val-LICENSE.txt",
+      "origin": "SPDX MIT template with the author from package.json",
+      "sha256": "efe8f1903440d3e757fa3c91fdbbe410c496b7983f1a92420f252ce3b417e0ee",
+      "note": "Upstream publishes no license text; it declares MIT in package.json."
+    },
+    {
+      "packages": ["guid-typescript"],
+      "license": "ISC",
+      "file": "npm/guid-typescript-LICENSE.txt",
+      "origin": "SPDX ISC template with the author from package.json",
+      "sha256": "ba3d1dd17246e9710921ccf27b0d87204f0ccf8e10d8fa5600ca1aaa13c88bc7",
+      "note": "Upstream publishes no license text; it declares ISC in package.json."
+    }
+  ],
+  "ffmpegBinaries": {
+    "win32-x64": "04e1307997530f9cf2fe35cba2ca7e8875ca91da02f89d6c7243df819c94ad00"
+  },
+  "blockers": [
+    {
+      "id": "ffmpeg-source",
+      "when": {
+        "npm": ["ffmpeg-static"]
+      },
+      "reason": "The static GPL FFmpeg executable links about 40 libraries. Upstream names their versions but offers no complete corresponding source, and their own license notices are missing.",
+      "resolution": "Bundle a minimal FFmpeg built from archived source, or publish the complete source and library notices beside each release.",
+      "privateOnly": true
+    },
+    {
+      "id": "yt-dlp-openssl",
+      "platforms": ["win32"],
+      "when": {
+        "file": "scripts/download-yt-dlp.js",
+        "contains": "YT_DLP_VERSION = \"2026.07.04\""
+      },
+      "reason": "The GPL-3.0-or-later Windows executable contains OpenSSL 1.1.1, whose license is generally held incompatible with the GPL without an exception.",
+      "resolution": "Download yt-dlp from its publisher on first use instead of bundling it, or bundle a build that uses OpenSSL 3, and archive its source with the release.",
+      "privateOnly": true
+    },
+    {
+      "id": "elevate",
+      "platforms": ["win32"],
+      "when": {
+        "elevateHelper": true
+      },
+      "reason": "electron-builder adds resources/elevate.exe without a license text.",
+      "resolution": "Set nsis.packElevateHelper to false if only per-user installs are supported, or identify its license."
+    }
+  ]
+}

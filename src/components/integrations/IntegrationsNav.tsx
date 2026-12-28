@@ -1,0 +1,92 @@
+import type { ReactElement } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "../lib/utils";
+import {
+  INTEGRATIONS_SECTION_GROUPS,
+  INTEGRATIONS_SECTION_ICONS,
+  type IntegrationsSection,
+} from "./integrationsSections";
+
+interface IntegrationsNavProps {
+  active: IntegrationsSection;
+  counts: Record<IntegrationsSection, number | null>;
+  onSelect: (section: IntegrationsSection) => void;
+  className?: string;
+}
+
+function ConnectionCount({ count }: { count: number | null }): ReactElement | null {
+  if (count === null) return null;
+  return (
+    <span className="ms-auto flex items-center gap-1.5 text-[11px] tabular-nums text-secondary">
+      <span className="h-1.5 w-1.5 rounded-full bg-green-solid" aria-hidden="true" />
+      {count}
+    </span>
+  );
+}
+
+export function IntegrationsNav({
+  active,
+  counts,
+  onSelect,
+  className,
+}: IntegrationsNavProps): ReactElement {
+  const { t } = useTranslation();
+
+  return (
+    <nav
+      aria-label={t("integrations.nav.label")}
+      className={cn(
+        "w-54 shrink-0 flex flex-col gap-4 overflow-y-auto border-e border-default/70 px-2 pt-3 pb-3",
+        className
+      )}
+    >
+      {INTEGRATIONS_SECTION_GROUPS.map((group) => (
+        <div key={group.id}>
+          <div className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-secondary/70">
+            {t(`integrations.nav.groups.${group.id}`)}
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {group.sections.map((section) => {
+              const Icon = INTEGRATIONS_SECTION_ICONS[section];
+              const isActive = section === active;
+              return (
+                <button
+                  key={section}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => onSelect(section)}
+                  className={cn(
+                    "group flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md outline-none transition-colors duration-150 text-start",
+                    "focus-visible:ring-1 focus-visible:ring-brand-solid/30",
+                    isActive
+                      ? "bg-brand-solid/8 dark:bg-brand-solid/10"
+                      : "hover:bg-text-primary/4 active:bg-text-primary/6"
+                  )}
+                >
+                  <Icon
+                    size={15}
+                    className={cn(
+                      "shrink-0 transition-colors duration-150",
+                      isActive ? "text-brand-solid" : "text-primary/60 group-hover:text-primary/85"
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "truncate text-[12.5px] transition-colors duration-150",
+                      isActive
+                        ? "text-primary font-medium"
+                        : "text-primary/85 group-hover:text-primary"
+                    )}
+                  >
+                    {t(`integrations.nav.sections.${section}`)}
+                  </span>
+                  <ConnectionCount count={counts[section]} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}

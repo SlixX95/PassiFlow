@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/licenses/
+resources/bin/
+native/meeting-aec-helper/build/
+native/meeting-aec-helper/third_party/
+resources/macos-parakeet-coreml/.build/
+resources/macos-parakeet-coreml/.vendor/
+src/assets/fonts/yowza/
+.env
+.env.*
+*.log
+*.tsbuildinfo
+*.obj
+.DS_Store
