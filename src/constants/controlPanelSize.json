@@ -1,0 +1,5 @@
+{
+  "normal": { "width": 960, "height": 640 },
+  "meeting": { "width": 420, "height": 480, "maxDockWidth": 940 },
+  "sidePanelBreakpoint": 950
+}

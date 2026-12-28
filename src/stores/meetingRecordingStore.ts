@@ -1,6 +1,7 @@
 import { refreshEnterpriseIdentityForUse } from "./enterpriseIdentityStore";
 import { getManagedTranscriptionResolution } from "../services/managedTranscription";
 import { create } from "zustand";
+import controlPanelSize from "../constants/controlPanelSize.json";
 import {
   answerMeetingModelRecovery,
   checkMeetingModel,
@@ -136,7 +137,8 @@ export interface TranscriptSegment {
   speakerNameFromUser?: boolean;
 }
 
-export const SIDE_PANEL_BREAKPOINT_PX = 1024;
+// Leave a margin for DIP rounding at both the normal and the docked width.
+export const SIDE_PANEL_BREAKPOINT_PX = controlPanelSize.sidePanelBreakpoint;
 
 interface SpeakerIdentification {
   speakerId: string;
@@ -4279,10 +4281,4 @@ if (typeof window !== "undefined") {
 export function useIsNarrowWindow(): boolean {
   const windowWidth = useMeetingRecordingStore((s) => s.windowWidth);
   return windowWidth < SIDE_PANEL_BREAKPOINT_PX;
-}
-
-export function useIsMeetingMode(): boolean {
-  const isRecording = useMeetingRecordingStore((s) => s.isRecording);
-  const isNarrow = useIsNarrowWindow();
-  return isRecording && isNarrow;
 }

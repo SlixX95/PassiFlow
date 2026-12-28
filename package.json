@@ -1,6 +1,6 @@
 {
   "name": "passiflow",
-  "version": "1.14.2",
+  "version": "1.14.4",
   "description": "PassiFlow — desktop dictation, text cleanup and notes",
   "main": "main.js",
   "desktopName": "open-whispr.desktop",

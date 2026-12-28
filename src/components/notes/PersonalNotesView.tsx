@@ -78,7 +78,6 @@ import {
 import { useDeviceNotesStore } from "../../stores/deviceNotesStore";
 import {
   useMeetingRecordingStore,
-  useIsMeetingMode,
   useIsNarrowWindow,
   startRecording as storeStartRecording,
   stopRecording as storeStopRecording,
@@ -273,13 +272,12 @@ export default function PersonalNotesView({
   onMeetingRecordingRequestHandled,
   canAutoStartMeeting,
 }: PersonalNotesViewProps) {
-  const isMeetingMode = useIsMeetingMode();
   const isNarrowWindow = useIsNarrowWindow();
   const { t } = useTranslation();
   const { toast } = useToast();
   const notes = useNotes();
   const activeNoteId = useActiveNoteId();
-  const isSidePanelLayout = isMeetingMode || (isNarrowWindow && activeNoteId != null);
+  const isSidePanelLayout = isNarrowWindow && activeNoteId != null;
   const notesListResize = useResizableWidth<HTMLDivElement>({
     storageKey: "notesSidebarWidth",
     edge: "end",

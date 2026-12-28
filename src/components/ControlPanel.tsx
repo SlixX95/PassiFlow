@@ -70,7 +70,6 @@ import {
   cancelPreparedTranscription,
   getActiveRecordingSessionId,
   prepareTranscription,
-  useIsMeetingMode,
   useIsNarrowWindow,
   useMeetingRecordingStore,
 } from "../stores/meetingRecordingStore";
@@ -206,11 +205,16 @@ export default function ControlPanel({
     hidePeek: hideSidebarPeek,
     leaveToggle: leaveSidebarToggle,
   } = useCollapsibleSidebar();
-  const isMeetingMode = useIsMeetingMode();
   const isNarrowWindow = useIsNarrowWindow();
   const activeNoteId = useActiveNoteId();
-  const isSidePanelLayout =
-    isMeetingMode || (isNarrowWindow && activeView === "personal-notes" && activeNoteId != null);
+  const viewingNote = activeView === "personal-notes" && activeNoteId != null;
+  const isSidePanelLayout = isNarrowWindow && viewingNote;
+  const wasViewingNote = useRef(viewingNote);
+  useEffect(() => {
+    // Maximize can expose the normal navigation while the window is still docked.
+    if (wasViewingNote.current && !viewingNote) void window.electronAPI?.restoreFromMeetingMode?.();
+    wasViewingNote.current = viewingNote;
+  }, [viewingNote]);
   const recordingNoteId = useMeetingRecordingStore((s) => s.recordingNoteId);
   const recordingFolderId = useMeetingRecordingStore((s) => s.recordingFolderId);
   const [meetingRecordingRequest, setMeetingRecordingRequest] = useState<{
@@ -554,12 +558,9 @@ export default function ControlPanel({
     [openNoteInNotes]
   );
 
-  // The side-panel layout is shared by meeting mode and by a note opened in a
-  // narrow window, so leaving it means different things in each case.
-  const handleExitSidePanel = useCallback(() => {
-    if (isMeetingMode) window.electronAPI?.restoreFromMeetingMode?.();
-    else setActiveNoteId(null);
-  }, [isMeetingMode]);
+  // On small displays even the restored window can be narrow. Exit the note
+  // independently of the resize; recording continues in the background.
+  const handleExitSidePanel = useCallback(() => setActiveNoteId(null), []);
 
   const copyToClipboard = useCallback(
     async (text: string) => {

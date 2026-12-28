@@ -66,8 +66,10 @@ const { centeredBounds, clampedBounds } = require("./onboardingWindowBounds");
 const { ONBOARDING_DEMO_KINDS, isOnboardingInputAllowed } = require("./onboardingInputPolicy");
 const { createHotkeyRepeatGate } = require("./hotkeyRepeatGate");
 
-const PANEL_MINIMUM = { width: 960, height: 640 };
-const MEETING_MINIMUM = { width: 420, height: 480 };
+const {
+  normal: PANEL_MINIMUM,
+  meeting: MEETING_MINIMUM,
+} = require("../constants/controlPanelSize.json");
 
 function panelMinimum(workArea, meeting, onboardingMode = null) {
   const floor = onboardingMode
@@ -2945,12 +2947,21 @@ class WindowManager {
   snapControlPanelToMeetingMode() {
     const win = this.controlPanelWindow;
     if (!win || win.isDestroyed()) return;
-    if (!this._preMeetingBounds) this._preMeetingBounds = win.getBounds();
+    if (win.isFullScreen()) return;
+    if (!this._preMeetingBounds) {
+      this._preMeetingMaximized = win.isMaximized();
+      this._preMeetingBounds = this._preMeetingMaximized ? win.getNormalBounds() : win.getBounds();
+    }
+    if (win.isMaximized()) win.unmaximize();
     const display = screen.getPrimaryDisplay();
     const workArea = display.workArea;
     const minimum = panelMinimum(workArea, true);
     win.setMinimumSize(...minimum);
-    const width = Math.max(minimum[0], Math.round(workArea.width / 3));
+    // Allow room for fractional-DPI rounding below the renderer's breakpoint.
+    const width = Math.min(
+      MEETING_MINIMUM.maxDockWidth,
+      Math.max(minimum[0], Math.round(workArea.width / 3))
+    );
     win.setBounds({
       x: workArea.x + workArea.width - width,
       y: workArea.y,
@@ -2964,16 +2975,15 @@ class WindowManager {
     const win = this.controlPanelWindow;
     if (!win || win.isDestroyed()) return;
     const previous = this._preMeetingBounds;
+    if (!previous) return;
     this._preMeetingBounds = null;
-    const { workArea } = screen.getDisplayMatching(previous ?? win.getBounds());
+    const { workArea } = screen.getDisplayMatching(previous);
     win.setMinimumSize(...panelMinimum(workArea, false));
-    if (previous) {
+    if (!win.isMaximized() && !win.isFullScreen()) {
       win.setBounds(clampedBounds(previous, workArea));
-    } else {
-      const { width, height } = CONTROL_PANEL_CONFIG;
-      win.setSize(Math.min(width, workArea.width), Math.min(height, workArea.height));
-      win.center();
+      if (this._preMeetingMaximized) win.maximize();
     }
+    this._preMeetingMaximized = false;
   }
 
   refreshLocalizedUi() {
