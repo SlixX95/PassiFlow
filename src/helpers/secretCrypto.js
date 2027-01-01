@@ -3,10 +3,14 @@ const fs = require("fs");
 const path = require("path");
 const { app, safeStorage } = require("electron");
 const debugLogger = require("./debugLogger");
+const { isImportedProfile } = require("./classicProfileReceipt");
 
 // The private upgrade must keep its existing master key. A separate public
-// installation must never replace or clear that key when its data is reset.
-const SERVICE = require("./windowsIdentity").standard ? "PassiFlow" : "OpenWhispr";
+// installation must never replace or clear that key when its data is reset. A profile
+// imported from Classic keeps Classic's entry, which encrypted the secrets in it.
+const { standard } = require("./windowsIdentity");
+const keyringService = () =>
+  standard && !isImportedProfile(app.getPath("userData")) ? "PassiFlow" : "OpenWhispr";
 const ACCOUNT = "secrets-master-key";
 const ALGO = "aes-256-gcm";
 const IV_LEN = 12;
@@ -72,7 +76,7 @@ function _initKeychain() {
   }
 
   try {
-    const entry = new Entry(SERVICE, ACCOUNT);
+    const entry = new Entry(keyringService(), ACCOUNT);
     let stored = null;
     try {
       stored = entry.getPassword();
@@ -164,7 +168,7 @@ function deleteMasterKey() {
   masterKey = null;
   try {
     const { Entry } = require("@napi-rs/keyring");
-    new Entry(SERVICE, ACCOUNT).deleteCredential();
+    new Entry(keyringService(), ACCOUNT).deleteCredential();
   } catch (error) {
     debugLogger.warn("master key not deleted", { error: error?.message }, "secretCrypto");
   }

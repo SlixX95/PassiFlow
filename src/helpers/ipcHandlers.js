@@ -17,6 +17,7 @@ const { HostedSttStreaming } = require("./hostedSttStreaming");
 const { HOSTED_STT_PROVIDER } = require("./hostedSttProtocol");
 const { vendorCloudRemovedError, vendorCloudRemovedFailure } = require("./vendorCloudRemoved");
 const { registerRemovedCloudIpc } = require("./removedCloudIpc");
+const { relocateImportedPath } = require("./classicProfileReceipt");
 const { WARM_IDLE_TIMEOUT_MS } = require("./warmConnectionIdleTimer");
 const { ipcMain, app, shell, BrowserWindow, systemPreferences, net } = require("electron");
 const path = require("path");
@@ -193,6 +194,11 @@ function spaceIdsArgument(value) {
 function isForOtherAccount(accountId, activeAccountId) {
   return accountId !== undefined && accountId !== activeAccountId;
 }
+// Windows paste errors the renderer explains, by clipboardManager error code.
+const WINDOWS_PASTE_REASONS = {
+  PASTE_FAILED: "paste-failed",
+  PASTE_UNCONFIRMED: "paste-unconfirmed",
+};
 const INVALID_DEVICE_NOTES_REQUEST = {
   success: false,
   code: "invalid_request",
@@ -4597,6 +4603,15 @@ class IPCHandlers {
           silentAccessibilityCheck: true,
         });
       } catch (error) {
+        const reason = WINDOWS_PASTE_REASONS[error?.code];
+        if (reason) {
+          return {
+            success: true,
+            pasted: false,
+            reason,
+            clipboardCopied: error.clipboardCopied === true,
+          };
+        }
         if (error?.code !== "ACCESSIBILITY_PERMISSION_REQUIRED" || error.clipboardCopied !== true) {
           throw error;
         }
@@ -17881,7 +17896,9 @@ class IPCHandlers {
           return { success: true };
         }
         const requestedPath = startup ? (pendingNoteFilesPath ?? customPath) : customPath;
-        const basePath = requestedPath || path.join(app.getPath("userData"), "notes");
+        const userDataPath = app.getPath("userData");
+        const basePath =
+          relocateImportedPath(userDataPath, requestedPath) || path.join(userDataPath, "notes");
         await this.noteFiles.enable(basePath, {
           skipRebuild: startup ? pendingNoteFilesPath === undefined : Boolean(options?.skipRebuild),
         });
@@ -17905,7 +17922,7 @@ class IPCHandlers {
           return { success: true };
         }
         if (!this.noteFiles.enabled) return { success: false, error: "Note files not enabled" };
-        await this.noteFiles.setPath(newPath);
+        await this.noteFiles.setPath(relocateImportedPath(app.getPath("userData"), newPath));
         finishNoteFilesSetup();
         return { success: true };
       } catch (error) {

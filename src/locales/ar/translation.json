@@ -125,6 +125,13 @@
       "pasteFailed": {
         "title": "تعذّر اللصق تلقائيًا"
       },
+      "windowsPaste": {
+        "failed": "نصك موجود في الحافظة. اضغط {{shortcut}} للصقه.",
+        "failedClipboardChanged": "تحتوي الحافظة على محتوى أحدث، لذلك لم يتم تغييرها. لا يزال نصك متاحًا هنا.",
+        "unconfirmedTitle": "تحقق مما إذا كان نصك قد لُصق",
+        "unconfirmed": "لم يؤكد Windows عملية اللصق. إذا لم يظهر نصك، فاضغط {{shortcut}} للصقه من الحافظة.",
+        "unconfirmedClipboardChanged": "لم يؤكد Windows عملية اللصق. تحتوي الحافظة على محتوى أحدث، لذلك لم يتم تغييرها. إذا لم يظهر نصك، فلا يزال متاحًا هنا."
+      },
       "interruptedRecordingRecovered": "تمت استعادته بعد إغلاق PassiFlow قبل انتهاء هذا الإملاء.",
       "waylandClipboard": {
         "title": "لم يتم لصق النص المفرَّغ",
@@ -4802,6 +4809,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "ملفا تعريف PassiFlow مختلفان",
+      "message": "قد يحتوي Classic على بيانات أحدث. تم الاحتفاظ بكلا الملفين وإيقاف التنظيف التلقائي. أنشئ نسخة احتياطية من كلا الملفين قبل تحديد البيانات التي تريد الاحتفاظ بها."
+    },
+    "classicImportPending": {
+      "title": "لم يكتمل تحديث PassiFlow",
+      "message": "لم تُنقل بياناتك الحالية إلى هذا الإصدار بعد، لذلك يتعذر تشغيل PassiFlow. لم يُحذف أي شيء. شغّل برنامج تثبيت PassiFlow مرة أخرى لإكمال التحديث."
+    },
     "error": {
       "title": "خطأ في بدء تشغيل PassiFlow",
       "message": "فشل في بدء تشغيل التطبيق:\n\n{{error}}\n\nيرجى الإبلاغ عن هذه المشكلة."
@@ -5966,6 +5981,11 @@
       "pasteUnavailableBody": "اللصق التلقائي غير متاح. اضغط {{pasteKey}} للصق يدويًا.",
       "pasteNotReadBody": "انقر داخل مربع الدردشة في {{target}} واضغط {{pasteKey}}.",
       "pasteFailedBody": "فشل اللصق التلقائي. اضغط {{pasteKey}} للصق لقطة الشاشة.",
+      "pasteUnconfirmedTitle": "تحقق من {{target}}",
+      "pasteUnconfirmedBody": "لم يؤكد Windows عملية اللصق. إذا كان هناك شيء ناقص، فاضغط {{pasteKey}} للصقه.",
+      "pasteUnconfirmedChangedBody": "لم يؤكد Windows عملية اللصق. تحتوي الحافظة على محتوى أحدث، لذلك لم يتم تغييرها.",
+      "pasteNotSentTitle": "لم يُلصق في {{target}}",
+      "pasteNotSentChangedBody": "تحتوي الحافظة على محتوى أحدث، لذلك لم يتم تغييرها. يُرجى الإرسال مرة أخرى.",
       "activationFailedBody": "تعذّر التبديل إلى {{target}}. اضغط {{pasteKey}} للصق لقطة الشاشة هناك.",
       "textCopiedTitle": "تم نسخ الرسالة",
       "textCopiedBody": "اضغط {{pasteKey}} في أي تطبيق للصق رسالتك.",

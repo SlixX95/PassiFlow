@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "Les profils PassiFlow diffèrent",
+      "message": "Classic peut contenir des données plus récentes. Les deux profils ont été conservés. Le nettoyage automatique a été interrompu. Sauvegardez les deux profils avant de choisir les données à conserver."
+    },
+    "classicImportPending": {
+      "title": "Mise à jour de PassiFlow inachevée",
+      "message": "Vos données n'ont pas encore été transférées vers cette version, PassiFlow ne peut donc pas démarrer. Rien n'a été supprimé. Relancez le programme d'installation de PassiFlow pour terminer la mise à jour."
+    },
     "error": {
       "title": "Erreur de démarrage PassiFlow",
       "message": "Échec du démarrage de l'application :\n\n{{error}}\n\nVeuillez signaler ce problème."
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "Collage automatique impossible"
+      },
+      "windowsPaste": {
+        "failed": "Votre texte est dans le presse-papiers. Appuyez sur {{shortcut}} pour le coller.",
+        "failedClipboardChanged": "Le presse-papiers contient un élément plus récent et n'a pas été modifié. Votre texte reste disponible ici.",
+        "unconfirmedTitle": "Vérifiez si votre texte a été collé",
+        "unconfirmed": "Windows n'a pas confirmé le collage. Si votre texte est absent, appuyez sur {{shortcut}} pour le coller depuis le presse-papiers.",
+        "unconfirmedClipboardChanged": "Windows n'a pas confirmé le collage. Le presse-papiers contient un élément plus récent et n'a pas été modifié. Si votre texte est absent, il reste disponible ici."
       },
       "interruptedRecordingRecovered": "Récupérée après la fermeture de PassiFlow avant la fin de cette dictée.",
       "waylandClipboard": {
@@ -5813,6 +5828,11 @@
       "pasteUnavailableBody": "Collage automatique indisponible. Appuyez sur {{pasteKey}} pour coller manuellement.",
       "pasteNotReadBody": "Cliquez dans la zone de saisie de {{target}} et appuyez sur {{pasteKey}}.",
       "pasteFailedBody": "Le collage automatique a échoué. Appuyez sur {{pasteKey}} pour coller votre capture.",
+      "pasteUnconfirmedTitle": "Vérifiez {{target}}",
+      "pasteUnconfirmedBody": "Windows n'a pas confirmé le collage. S'il manque quelque chose, appuyez sur {{pasteKey}} pour le coller.",
+      "pasteUnconfirmedChangedBody": "Windows n'a pas confirmé le collage. Le presse-papiers contient un élément plus récent et n'a pas été modifié.",
+      "pasteNotSentTitle": "Non collé dans {{target}}",
+      "pasteNotSentChangedBody": "Le presse-papiers contient un élément plus récent et n'a pas été modifié. Veuillez renvoyer le contenu.",
       "activationFailedBody": "Impossible de passer à {{target}}. Appuyez sur {{pasteKey}} pour y coller votre capture.",
       "textCopiedTitle": "Message copié",
       "textCopiedBody": "Appuyez sur {{pasteKey}} dans n’importe quelle application pour coller votre message.",

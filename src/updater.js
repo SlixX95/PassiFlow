@@ -521,8 +521,20 @@ class UpdateManager {
     }
   }
 
+  async finishClassicTransition(resume) {
+    if (this.transitionPending || this._installPending || this.isInstalling) return;
+    this.transitionPending = true;
+    this._syncInstallOnQuit();
+    try {
+      await resume();
+    } finally {
+      this.transitionPending = false;
+      this._syncInstallOnQuit();
+    }
+  }
+
   async installUpdate() {
-    if (this._installPending || this.isInstalling) {
+    if (this.transitionPending || this._installPending || this.isInstalling) {
       return {
         success: false,
         message: "Update installation already in progress",
@@ -699,6 +711,7 @@ class UpdateManager {
     autoUpdater.autoInstallOnAppQuit =
       (quitting ? this.policyReady : this.updateMode !== null) &&
       this.updateMode !== "it_managed" &&
+      !this.transitionPending &&
       !this.windowsInstallBlocked &&
       !this.installDeferred;
   }

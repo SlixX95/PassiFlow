@@ -2248,7 +2248,14 @@ declare global {
             success: true;
             pasted: boolean;
             reason?:
-              "modifiers-held" | "accessibility-missing" | "wl-copy-missing" | "wl-copy-failed";
+              | "modifiers-held"
+              | "accessibility-missing"
+              | "wl-copy-missing"
+              | "wl-copy-failed"
+              | "paste-failed"
+              | "paste-unconfirmed";
+            /** Whether the clipboard still held the text after a failed Windows paste. */
+            clipboardCopied?: boolean;
           }
         | {
             success: false;
@@ -2297,11 +2304,14 @@ declare global {
           | "selection_unavailable"
           | "selection_changed"
           | "paste_failed"
+          | "paste_unconfirmed"
           | "modifiers_held"
           | "wl_copy_missing"
           | "wl_copy_failed"
           | "selection_manager_unavailable";
         error?: string;
+        /** Whether the clipboard still held the text after a failed Windows paste. */
+        clipboardCopied?: boolean;
       }>;
       pasteAtCapturedTarget?: (
         sessionId: string,

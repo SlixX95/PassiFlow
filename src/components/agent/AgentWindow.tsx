@@ -846,7 +846,10 @@ export default function AgentWindow() {
               delivery.showPendingAnswer = undefined;
               caretDeliveryRef.current = null;
               releaseCapture(sessionId);
-              setInsertAction({ assistantId });
+              setInsertAction({
+                assistantId,
+                ...(result?.code === "paste_unconfirmed" ? { unconfirmed: true } : {}),
+              });
               showAnswer();
               return;
             }
@@ -1269,7 +1272,10 @@ export default function AgentWindow() {
             dispatch({ type: "held", text: replacement, context: null, attachment: null });
             dispatch({
               type: "notice",
-              notice: "hooks.audioRecording.selectionEditing.notAppliedTitle",
+              notice:
+                result?.code === "paste_unconfirmed"
+                  ? "hooks.audioRecording.windowsPaste.unconfirmedTitle"
+                  : "hooks.audioRecording.selectionEditing.notAppliedTitle",
             });
             return;
           }

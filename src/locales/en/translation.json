@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "PassiFlow profiles differ",
+      "message": "Classic may contain newer data. Both profiles have been kept. Automatic cleanup has stopped. Back up both profiles before deciding which data to keep."
+    },
+    "classicImportPending": {
+      "title": "PassiFlow update not finished",
+      "message": "Your existing data hasn't been moved to this version yet, so PassiFlow can't start. Nothing was deleted. Run the PassiFlow installer again to finish the update."
+    },
     "error": {
       "title": "PassiFlow Startup Error",
       "message": "Failed to start the application:\n\n{{error}}\n\nPlease report this issue."
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "Couldn't paste automatically"
+      },
+      "windowsPaste": {
+        "failed": "Your text is on the clipboard. Press {{shortcut}} to paste it.",
+        "failedClipboardChanged": "The clipboard holds something newer, so it was left alone. Your text is still available here.",
+        "unconfirmedTitle": "Check whether your text was pasted",
+        "unconfirmed": "Windows didn't confirm the paste. If your text is missing, press {{shortcut}} to paste it from the clipboard.",
+        "unconfirmedClipboardChanged": "Windows didn't confirm the paste. The clipboard holds something newer, so it was left alone. If your text is missing, you can still get it here."
       },
       "interruptedRecordingRecovered": "Recovered after PassiFlow closed before this dictation finished.",
       "waylandClipboard": {
@@ -5806,6 +5821,11 @@
       "pasteUnavailableBody": "Automatic paste unavailable. Press {{pasteKey}} to paste manually.",
       "pasteNotReadBody": "Click the chat box in {{target}} and press {{pasteKey}}.",
       "pasteFailedBody": "Automatic paste failed. Press {{pasteKey}} to paste your screenshot.",
+      "pasteUnconfirmedTitle": "Check {{target}}",
+      "pasteUnconfirmedBody": "Windows didn't confirm the paste. If something is missing, press {{pasteKey}} to paste it.",
+      "pasteUnconfirmedChangedBody": "Windows didn't confirm the paste. The clipboard holds something newer, so it was left alone.",
+      "pasteNotSentTitle": "Not pasted into {{target}}",
+      "pasteNotSentChangedBody": "The clipboard holds something newer, so it was left alone. Please send it again.",
       "activationFailedBody": "Couldn't switch to {{target}}. Press {{pasteKey}} to paste your screenshot there.",
       "textCopiedTitle": "Message copied",
       "textCopiedBody": "Press {{pasteKey}} in any app to paste your message.",

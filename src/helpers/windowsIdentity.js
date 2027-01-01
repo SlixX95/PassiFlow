@@ -1,5 +1,8 @@
-// Both signed installers ship the same public source. An in-place upgrade must
-// keep its original profile, keyring, login item, tray and NSIS identity together.
+// The last entry is the bridge advertised to Classic clients. Keep older entries for
+// recovery only, and append a replacement only after testing interrupted upgrades.
+const CLASSIC_TRANSITIONS = Object.freeze(["1.16.0"]);
+
+// Classic identifies the one-time bootstrap, not a second application target.
 function windowsIdentity({ passiflowPublic, passiflowLegacyProfile }) {
   const standard = passiflowPublic === true && passiflowLegacyProfile !== true;
   return {
@@ -10,4 +13,4 @@ function windowsIdentity({ passiflowPublic, passiflowLegacyProfile }) {
   };
 }
 
-module.exports = { windowsIdentity, ...windowsIdentity(require("../../package.json")) };
+module.exports = { CLASSIC_TRANSITIONS, windowsIdentity, ...windowsIdentity(require("../../package.json")) };

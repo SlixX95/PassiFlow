@@ -71,6 +71,24 @@ const WAYLAND_CLIPBOARD_REASON_KEYS = {
   "wl-copy-missing": "wlCopyMissing",
   "wl-copy-failed": "wlCopyFailed",
 };
+// Copy for a Windows paste that failed or whose outcome is unknown. Main already put the
+// text on the clipboard, so nothing here writes it again over something newer.
+function describeWindowsPaste(t, outcome) {
+  const { reason, code, clipboardCopied } = outcome ?? {};
+  if (typeof clipboardCopied !== "boolean") return null;
+  const unconfirmed = reason === "paste-unconfirmed" || code === "paste_unconfirmed";
+  const key = unconfirmed ? "unconfirmed" : "failed";
+  return {
+    unconfirmed,
+    title: unconfirmed
+      ? t("hooks.audioRecording.windowsPaste.unconfirmedTitle")
+      : t("hooks.audioRecording.pasteFailed.title"),
+    description: t(
+      `hooks.audioRecording.windowsPaste.${key}${clipboardCopied ? "" : "ClipboardChanged"}`,
+      { shortcut: "Ctrl+V" }
+    ),
+  };
+}
 // `transforms.errors.*` copy for a selection a transform couldn't read.
 const TRANSFORM_CAPTURE_KEYS = {
   empty_selection: "selectTextFirst",
@@ -1280,6 +1298,22 @@ export const useAudioRecording = (toast, options = {}) => {
             });
           };
 
+          const reportWindowsPaste = ({ unconfirmed, title, description }, generation) => {
+            if (generation !== dictationErrorGenerationRef.current) {
+              heldBehindNewerDictation = true;
+              return;
+            }
+            window.electronAPI?.hideDictationPreview?.();
+            showDictationError({
+              title,
+              description,
+              transcript: result.text,
+              // A paste that may have landed is never offered again.
+              retryable: !unconfirmed,
+              onRetry: unconfirmed ? undefined : pasteTranscript,
+            });
+          };
+
           const clearSkippedAccessibilityOnPasteSuccess = () => {
             if (!isAccessibilitySkipped()) return;
             clearAccessibilitySkipped();
@@ -1294,6 +1328,7 @@ export const useAudioRecording = (toast, options = {}) => {
                 ...pasteOptions,
               })
             );
+            const windowsPaste = describeWindowsPaste(t, pasteOutcome);
             if (pasteOutcome.pasted) {
               clearSkippedAccessibilityOnPasteSuccess();
             } else if (
@@ -1316,6 +1351,8 @@ export const useAudioRecording = (toast, options = {}) => {
                 code: "ACCESSIBILITY_PERMISSION_REQUIRED",
                 clipboardFallback: true,
               });
+            } else if (windowsPaste) {
+              reportWindowsPaste(windowsPaste, generation);
             } else if (pasteOutcome.reason === "modifiers-held") {
               await reportHeldBackPaste(
                 "modifiers-held",
@@ -1377,6 +1414,7 @@ export const useAudioRecording = (toast, options = {}) => {
                 )
               );
               pasteSucceeded = replacement?.success === true;
+              const windowsPaste = describeWindowsPaste(t, replacement);
               if (replacement?.code === "modifiers_held") {
                 await reportHeldBackPaste(
                   "selection-edit-modifiers-held",
@@ -1390,6 +1428,8 @@ export const useAudioRecording = (toast, options = {}) => {
                   },
                   generation
                 );
+              } else if (windowsPaste) {
+                reportWindowsPaste(windowsPaste, generation);
               } else if (!pasteSucceeded) {
                 window.electronAPI?.hideDictationPreview?.();
                 if (keepTranscriptionInClipboard) {
@@ -1602,6 +1642,19 @@ export const useAudioRecording = (toast, options = {}) => {
           clearAccessibilitySkipped();
           clipboardNoticeShownRef.current = false;
         }
+        return;
+      }
+
+      const windowsPaste = describeWindowsPaste(t, outcome);
+      if (windowsPaste) {
+        if (generation !== dictationErrorGenerationRef.current) return;
+        showDictationError({
+          title: windowsPaste.title,
+          description: windowsPaste.description,
+          transcript: rewrite,
+          duration: outcome.clipboardCopied ? undefined : 0,
+          retryable: false,
+        });
         return;
       }
 

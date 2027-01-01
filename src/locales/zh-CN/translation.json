@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "PassiFlow 配置文件不一致",
+      "message": "Classic 可能包含较新的数据。两个配置文件均已保留，自动清理已停止。请先备份两个配置文件，再决定保留哪些数据。"
+    },
+    "classicImportPending": {
+      "title": "PassiFlow 更新未完成",
+      "message": "您的现有数据尚未迁移到此版本，因此 PassiFlow 无法启动。没有删除任何数据。请重新运行 PassiFlow 安装程序以完成更新。"
+    },
     "error": {
       "title": "PassiFlow 启动错误",
       "message": "应用启动失败：\n\n{{error}}\n\n请反馈此问题。"
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "无法自动粘贴"
+      },
+      "windowsPaste": {
+        "failed": "文本已在剪贴板中。按 {{shortcut}} 粘贴。",
+        "failedClipboardChanged": "剪贴板中已有更新的内容，因此未作更改。您仍可在此处查看文本。",
+        "unconfirmedTitle": "请检查文本是否已粘贴",
+        "unconfirmed": "Windows 未确认粘贴操作。如果没有看到文本，请按 {{shortcut}} 从剪贴板粘贴。",
+        "unconfirmedClipboardChanged": "Windows 未确认粘贴操作。剪贴板中已有更新的内容，因此未作更改。如果没有看到文本，您仍可在此处查看。"
       },
       "interruptedRecordingRecovered": "PassiFlow 在本次听写完成前关闭，已恢复此录音。",
       "waylandClipboard": {
@@ -5806,6 +5821,11 @@
       "pasteUnavailableBody": "无法自动粘贴。请按 {{pasteKey}} 手动粘贴。",
       "pasteNotReadBody": "请点击 {{target}} 中的聊天输入框，然后按 {{pasteKey}}。",
       "pasteFailedBody": "自动粘贴失败。请按 {{pasteKey}} 粘贴截图。",
+      "pasteUnconfirmedTitle": "请检查 {{target}}",
+      "pasteUnconfirmedBody": "Windows 未确认粘贴操作。如果缺少内容，请按 {{pasteKey}} 粘贴。",
+      "pasteUnconfirmedChangedBody": "Windows 未确认粘贴操作。剪贴板中已有更新的内容，因此未作更改。",
+      "pasteNotSentTitle": "未粘贴到 {{target}}",
+      "pasteNotSentChangedBody": "剪贴板中已有更新的内容，因此未作更改。请重新发送。",
       "activationFailedBody": "无法切换到 {{target}}。请按 {{pasteKey}} 在那里粘贴截图。",
       "textCopiedTitle": "消息已复制",
       "textCopiedBody": "在任意应用中按 {{pasteKey}} 即可粘贴消息。",

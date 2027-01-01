@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "Los perfiles de PassiFlow son diferentes",
+      "message": "Classic podría contener datos más recientes. Se han conservado ambos perfiles y se ha detenido la limpieza automática. Haz una copia de seguridad de ambos perfiles antes de decidir qué datos conservar."
+    },
+    "classicImportPending": {
+      "title": "Actualización de PassiFlow sin terminar",
+      "message": "Tus datos aún no se han trasladado a esta versión, por lo que PassiFlow no puede iniciarse. No se ha eliminado nada. Vuelve a ejecutar el instalador de PassiFlow para terminar la actualización."
+    },
     "error": {
       "title": "Error de inicio de PassiFlow",
       "message": "No se pudo iniciar la aplicación:\n\n{{error}}\n\nPor favor, reporta este problema."
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "No se pudo pegar automáticamente"
+      },
+      "windowsPaste": {
+        "failed": "Tu texto está en el portapapeles. Pulsa {{shortcut}} para pegarlo.",
+        "failedClipboardChanged": "El portapapeles contiene algo más reciente y no se modificó. Tu texto sigue disponible aquí.",
+        "unconfirmedTitle": "Comprueba si se pegó tu texto",
+        "unconfirmed": "Windows no confirmó el pegado. Si falta tu texto, pulsa {{shortcut}} para pegarlo desde el portapapeles.",
+        "unconfirmedClipboardChanged": "Windows no confirmó el pegado. El portapapeles contiene algo más reciente y no se modificó. Si falta tu texto, sigue disponible aquí."
       },
       "interruptedRecordingRecovered": "Recuperado después de que PassiFlow se cerrara antes de terminar este dictado.",
       "waylandClipboard": {
@@ -5813,6 +5828,11 @@
       "pasteUnavailableBody": "El pegado automático no está disponible. Pulsa {{pasteKey}} para pegar manualmente.",
       "pasteNotReadBody": "Haz clic en el cuadro de chat en {{target}} y pulsa {{pasteKey}}.",
       "pasteFailedBody": "El pegado automático falló. Pulsa {{pasteKey}} para pegar tu captura.",
+      "pasteUnconfirmedTitle": "Comprueba {{target}}",
+      "pasteUnconfirmedBody": "Windows no confirmó el pegado. Si falta algo, pulsa {{pasteKey}} para pegarlo.",
+      "pasteUnconfirmedChangedBody": "Windows no confirmó el pegado. El portapapeles contiene algo más reciente y no se modificó.",
+      "pasteNotSentTitle": "No se pegó en {{target}}",
+      "pasteNotSentChangedBody": "El portapapeles contiene algo más reciente y no se modificó. Vuelve a enviarlo.",
       "activationFailedBody": "No se pudo cambiar a {{target}}. Pulsa {{pasteKey}} para pegar tu captura allí.",
       "textCopiedTitle": "Mensaje copiado",
       "textCopiedBody": "Pulsa {{pasteKey}} en cualquier aplicación para pegar tu mensaje.",

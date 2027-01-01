@@ -105,6 +105,20 @@ const HELD_BACK_CODES = {
   "target-changed": "target_changed",
 };
 
+// Only a Windows paste error carries `clipboardCopied` on: macOS permission errors have one
+// too, and the renderer would explain those as a Windows paste.
+function pasteErrorResult(error) {
+  const windowsPaste = error.code === "PASTE_FAILED" || error.code === "PASTE_UNCONFIRMED";
+  return {
+    success: false,
+    code: error.code === "PASTE_UNCONFIRMED" ? "paste_unconfirmed" : "paste_failed",
+    error: error.message,
+    ...(windowsPaste && typeof error.clipboardCopied === "boolean"
+      ? { clipboardCopied: error.clipboardCopied }
+      : {}),
+  };
+}
+
 function normalizeWindowTitle(title) {
   if (typeof title !== "string") return title;
   // Strip leading unread badges / dirty markers and trailing unread counters so
@@ -457,6 +471,7 @@ class SelectionManager {
         const pasteResult = await this.clipboardManager._pasteText(replacement, {
           ...options,
           restoreClipboard: options.restoreClipboard !== false,
+          ...(session.target?.kind === "win-hwnd" ? { targetWindow: session.target.id } : {}),
         });
         await pasteResult?.restoreComplete;
         if (pasteResult?.pasted === false || (await pasteResult?.notRead)) {
@@ -469,7 +484,7 @@ class SelectionManager {
           { error: error.message },
           "clipboard"
         );
-        return { success: false, code: "paste_failed", error: error.message };
+        return pasteErrorResult(error);
       }
     });
   }
@@ -581,7 +596,7 @@ class SelectionManager {
       };
     } catch (error) {
       debugLogger.warn("Assistant response paste failed", { error: error.message }, "clipboard");
-      return { success: false, code: "paste_failed", error: error.message };
+      return pasteErrorResult(error);
     } finally {
       if (this.sessions.get(sessionId) === session) {
         if (keepSession && session.expiresAt > this.now()) {

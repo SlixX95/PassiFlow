@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "PassiFlow のプロファイルに違いがあります",
+      "message": "Classic に新しいデータがある可能性があります。両方のプロファイルを保持し、自動クリーンアップを停止しました。残すデータを選ぶ前に、両方のプロファイルをバックアップしてください。"
+    },
+    "classicImportPending": {
+      "title": "PassiFlow の更新が完了していません",
+      "message": "既存のデータがまだこのバージョンに移行されていないため、PassiFlow を起動できません。データは削除されていません。PassiFlow のインストーラーをもう一度実行して更新を完了してください。"
+    },
     "error": {
       "title": "PassiFlow 起動エラー",
       "message": "アプリケーションの起動に失敗しました:\n\n{{error}}\n\nこの問題を報告してください。"
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "自動貼り付けに失敗しました"
+      },
+      "windowsPaste": {
+        "failed": "テキストはクリップボードにあります。{{shortcut}} を押して貼り付けてください。",
+        "failedClipboardChanged": "クリップボードにはより新しい内容があるため、変更していません。テキストは引き続きここで確認できます。",
+        "unconfirmedTitle": "テキストが貼り付けられたか確認してください",
+        "unconfirmed": "Windows で貼り付けを確認できませんでした。テキストがない場合は、{{shortcut}} を押してクリップボードから貼り付けてください。",
+        "unconfirmedClipboardChanged": "Windows で貼り付けを確認できませんでした。クリップボードにはより新しい内容があるため、変更していません。テキストがない場合は、引き続きここで確認できます。"
       },
       "interruptedRecordingRecovered": "このディクテーションの完了前に PassiFlow が終了したため、録音を復元しました。",
       "waylandClipboard": {
@@ -5806,6 +5821,11 @@
       "pasteUnavailableBody": "自動貼り付けは利用できません。{{pasteKey}} を押して手動で貼り付けてください。",
       "pasteNotReadBody": "{{target}}のチャット入力欄をクリックして{{pasteKey}}を押してください。",
       "pasteFailedBody": "自動貼り付けに失敗しました。{{pasteKey}} を押してスクリーンショットを貼り付けてください。",
+      "pasteUnconfirmedTitle": "{{target}} を確認してください",
+      "pasteUnconfirmedBody": "Windows で貼り付けを確認できませんでした。足りないものがある場合は、{{pasteKey}} を押して貼り付けてください。",
+      "pasteUnconfirmedChangedBody": "Windows で貼り付けを確認できませんでした。クリップボードにはより新しい内容があるため、変更していません。",
+      "pasteNotSentTitle": "{{target}} に貼り付けられませんでした",
+      "pasteNotSentChangedBody": "クリップボードにはより新しい内容があるため、変更していません。もう一度送信してください。",
       "activationFailedBody": "{{target}} に切り替えられませんでした。{{pasteKey}} を押してそこにスクリーンショットを貼り付けてください。",
       "textCopiedTitle": "メッセージをコピーしました",
       "textCopiedBody": "任意のアプリで {{pasteKey}} を押してメッセージを貼り付けてください。",

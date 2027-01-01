@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "Os perfis do PassiFlow são diferentes",
+      "message": "O Classic pode conter dados mais recentes. Os dois perfis foram preservados e a limpeza automática foi interrompida. Faça uma cópia de segurança dos dois perfis antes de decidir quais dados manter."
+    },
+    "classicImportPending": {
+      "title": "Atualização do PassiFlow não concluída",
+      "message": "Seus dados ainda não foram transferidos para esta versão, por isso o PassiFlow não pode iniciar. Nada foi excluído. Execute o instalador do PassiFlow novamente para concluir a atualização."
+    },
     "error": {
       "title": "Erro de inicialização do PassiFlow",
       "message": "Falha ao iniciar o aplicativo:\n\n{{error}}\n\nPor favor, reporte este problema."
@@ -1147,6 +1155,13 @@
       },
       "pasteFailed": {
         "title": "Não foi possível colar automaticamente"
+      },
+      "windowsPaste": {
+        "failed": "Seu texto está na área de transferência. Pressione {{shortcut}} para colá-lo.",
+        "failedClipboardChanged": "A área de transferência contém algo mais recente e não foi alterada. Seu texto continua disponível aqui.",
+        "unconfirmedTitle": "Verifique se o texto foi colado",
+        "unconfirmed": "O Windows não confirmou a colagem. Se o texto não aparecer, pressione {{shortcut}} para colá-lo da área de transferência.",
+        "unconfirmedClipboardChanged": "O Windows não confirmou a colagem. A área de transferência contém algo mais recente e não foi alterada. Se o texto não aparecer, ele continua disponível aqui."
       },
       "interruptedRecordingRecovered": "Recuperado após o PassiFlow fechar antes de terminar este ditado.",
       "waylandClipboard": {
@@ -5813,6 +5828,11 @@
       "pasteUnavailableBody": "Colagem automática indisponível. Pressione {{pasteKey}} para colar manualmente.",
       "pasteNotReadBody": "Clique na caixa de chat em {{target}} e pressione {{pasteKey}}.",
       "pasteFailedBody": "A colagem automática falhou. Pressione {{pasteKey}} para colar sua captura.",
+      "pasteUnconfirmedTitle": "Verifique {{target}}",
+      "pasteUnconfirmedBody": "O Windows não confirmou a colagem. Se faltar algo, pressione {{pasteKey}} para colar.",
+      "pasteUnconfirmedChangedBody": "O Windows não confirmou a colagem. A área de transferência contém algo mais recente e não foi alterada.",
+      "pasteNotSentTitle": "Não colado em {{target}}",
+      "pasteNotSentChangedBody": "A área de transferência contém algo mais recente e não foi alterada. Envie novamente.",
       "activationFailedBody": "Não foi possível alternar para {{target}}. Pressione {{pasteKey}} para colar sua captura lá.",
       "textCopiedTitle": "Mensagem copiada",
       "textCopiedBody": "Pressione {{pasteKey}} em qualquer aplicativo para colar sua mensagem.",

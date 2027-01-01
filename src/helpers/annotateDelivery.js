@@ -249,6 +249,34 @@ async function isTargetFrontmost(
   );
 }
 
+// How a Windows paste that didn't complete ended. Null for other platforms, which don't
+// report whether the clipboard still holds what was pasted. Once part of a delivery is in and
+// the rest is gone from the clipboard, sending it all again would duplicate that part, so it
+// reads as unconfirmed.
+function windowsPasteOutcome(outcome, { partlyPasted = false, platform = process.platform } = {}) {
+  if (platform !== "win32" || typeof outcome?.clipboardCopied !== "boolean") return null;
+  const unconfirmed =
+    outcome.code === "PASTE_UNCONFIRMED" || (partlyPasted && !outcome.clipboardCopied);
+  return {
+    unconfirmed,
+    copied: outcome.clipboardCopied,
+    reason: unconfirmed ? "paste-unconfirmed" : outcome.reason || "paste-failed",
+  };
+}
+
+function notifyWindowsPaste(notify, t, { unconfirmed, copied }, copiedBodyKey) {
+  if (unconfirmed) {
+    notify(
+      t("pasteUnconfirmedTitle"),
+      t(copied ? "pasteUnconfirmedBody" : "pasteUnconfirmedChangedBody")
+    );
+  } else if (copied) {
+    notify(t("copiedForTitle"), t(copiedBodyKey));
+  } else {
+    notify(t("pasteNotSentTitle"), t("pasteNotSentChangedBody"));
+  }
+}
+
 async function deliverAnnotation({
   pngBuffer,
   existingFilePath = null,
@@ -378,6 +406,22 @@ async function deliverAnnotation({
 
   let imageAlreadyPasted = false;
   let terminalFallbackText = null;
+  let pastingText = null;
+  let pathAlreadyPasted = false;
+  const windowsOutcome = (outcome) =>
+    windowsPasteOutcome(outcome, {
+      partlyPasted: imageAlreadyPasted || pathAlreadyPasted,
+      platform,
+    });
+  // Puts the whole unpasted prompt on the clipboard, but only in place of our own part of it.
+  const keepWindowsText = (windowsPaste) => {
+    if (windowsPaste.copied && terminalFallbackText && terminalFallbackText !== pastingText) {
+      windowsPaste.copied = clipboardManager.replaceClipboardText(
+        pastingText,
+        terminalFallbackText
+      );
+    }
+  };
   try {
     if (resolvedTarget.deliveryMode === "path-and-text") {
       const { cliAgentId } = resolvedTarget;
@@ -395,6 +439,7 @@ async function deliverAnnotation({
 
       // Each paste restores the clipboard it found, and the second starts once the
       // first has restored, so the pair ends on the user's own clipboard.
+      pastingText = primaryText;
       let lastPaste = await clipboardManager.pasteText(primaryText, pasteOptions);
       let verdict = lastPaste?.readVerdict ? await lastPaste.readVerdict : null;
       let pasteNotRead = verdict === "PASTE_NOT_READ";
@@ -405,6 +450,8 @@ async function deliverAnnotation({
         await lastPaste?.restoreComplete;
         await delay(SPLIT_PASTE_SETTLE_MS);
         terminalFallbackText = followUpText;
+        pastingText = followUpText;
+        pathAlreadyPasted = true;
         lastPaste = await clipboardManager.pasteText(followUpText, pasteOptions);
         verdict = lastPaste?.readVerdict ? await lastPaste.readVerdict : null;
         pasteNotRead = verdict === "PASTE_NOT_READ";
@@ -414,7 +461,11 @@ async function deliverAnnotation({
       }
 
       const delivered = lastPaste?.pasted !== false && !pasteNotRead;
-      if (!delivered) {
+      const windowsPaste = delivered ? null : windowsOutcome(lastPaste);
+      if (windowsPaste) {
+        keepWindowsText(windowsPaste);
+        notifyWindowsPaste(notify, t, windowsPaste, "pasteUnavailableBody");
+      } else if (!delivered) {
         // Target-changed / PASTE_NOT_READ restores the original clipboard; wait for that
         // restore before placing the unpasted text on the clipboard for manual paste.
         await lastPaste?.restoreComplete;
@@ -438,8 +489,9 @@ async function deliverAnnotation({
         success: true,
         delivered,
         autoSubmitted,
-        fallbackCopied: !delivered,
+        fallbackCopied: windowsPaste ? windowsPaste.copied : !delivered,
         ...(pasteNotRead ? { reason: "paste-not-read" } : {}),
+        ...(windowsPaste ? { reason: windowsPaste.reason } : {}),
         mode: "path-and-text",
         targetLabel: resolvedTarget.label,
         filePath,
@@ -474,7 +526,10 @@ async function deliverAnnotation({
         : {}),
     });
 
-    if (result?.pasted === false) {
+    const windowsPaste = result?.pasted === false ? windowsOutcome(result) : null;
+    if (windowsPaste) {
+      notifyWindowsPaste(notify, t, windowsPaste, "pasteUnavailableBody");
+    } else if (result?.pasted === false) {
       notify(
         t("copiedForTitle"),
         t(result.reason === "paste-not-read" ? "pasteNotReadBody" : "pasteUnavailableBody")
@@ -485,8 +540,8 @@ async function deliverAnnotation({
       success: true,
       delivered: result?.pasted !== false,
       autoSubmitted: Boolean(result?.autoSubmitted),
-      fallbackCopied: result?.pasted === false,
-      reason: result?.reason,
+      fallbackCopied: windowsPaste ? windowsPaste.copied : result?.pasted === false,
+      reason: windowsPaste?.reason ?? result?.reason,
       mode: "image-then-text",
       targetLabel: resolvedTarget.label,
       filePath,
@@ -497,6 +552,28 @@ async function deliverAnnotation({
       { error: error.message, targetId: resolvedTarget.id },
       "annotate"
     );
+    const windowsPaste = windowsOutcome(error);
+    if (windowsPaste) {
+      keepWindowsText(windowsPaste);
+      const textLeft = imageAlreadyPasted || Boolean(terminalFallbackText);
+      notifyWindowsPaste(
+        notify,
+        t,
+        windowsPaste,
+        textLeft ? "textPasteFailedBody" : "pasteFailedBody"
+      );
+      return {
+        success: true,
+        delivered: false,
+        autoSubmitted: false,
+        fallbackCopied: windowsPaste.copied,
+        reason: windowsPaste.reason,
+        mode: "clipboard-fallback",
+        targetLabel: resolvedTarget.label,
+        filePath,
+        error: error.message,
+      };
+    }
     // Preserve text prompt on clipboard when image already pasted or for terminal
     // path-and-text delivery where users expect the path + prompt text.
     const textFallback = (imageAlreadyPasted && cleanTranscript) || terminalFallbackText || null;
@@ -573,6 +650,21 @@ async function deliverTextToApp({
     fileName: "",
   };
   const t = (key) => i18nMain.t(`annotate.notifications.${key}`, notifyParams);
+
+  // The paste already put the text on the clipboard, so nothing is written again here.
+  const reportWindowsPaste = (windowsPaste, copiedBodyKey, error) => {
+    notifyWindowsPaste(notify, t, windowsPaste, copiedBodyKey);
+    return {
+      success: true,
+      delivered: false,
+      autoSubmitted: false,
+      fallbackCopied: windowsPaste.copied,
+      reason: windowsPaste.reason,
+      mode: "text-only",
+      targetLabel: resolvedTarget.label,
+      ...(error ? { error } : {}),
+    };
+  };
 
   const copyTextInstead = async (error, bodyKey) => {
     await writeFallbackText(clipboardManager, cleanTranscript);
@@ -673,6 +765,8 @@ async function deliverTextToApp({
 
     const pasteNotRead = verdict === "PASTE_NOT_READ";
     const pasted = pasteResult?.pasted !== false && !pasteNotRead;
+    const windowsPaste = pasted ? null : windowsPasteOutcome(pasteResult, { platform });
+    if (windowsPaste) return reportWindowsPaste(windowsPaste, "pasteUnavailableBody");
     if (!pasted) {
       await writeFallbackText(clipboardManager, cleanTranscript);
       notify(t("copiedForTitle"), t(pasteNotRead ? "pasteNotReadBody" : "pasteUnavailableBody"));
@@ -711,6 +805,8 @@ async function deliverTextToApp({
       { error: error.message, targetId: resolvedTarget.id },
       "annotate"
     );
+    const windowsPaste = windowsPasteOutcome(error, { platform });
+    if (windowsPaste) return reportWindowsPaste(windowsPaste, "textPasteFailedBody", error.message);
     return await copyTextInstead(error.message, "textPasteFailedBody");
   }
 }

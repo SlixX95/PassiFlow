@@ -1,4 +1,4 @@
-const { execFile } = require("node:child_process");
+const { execFile, execFileSync } = require("node:child_process");
 const path = require("node:path");
 
 // SHA-256 of the DER certificate that signs PassiFlow releases. It is self-signed and
@@ -59,19 +59,35 @@ function pinnedSignatureProblem(result, signer = SIGNER_SHA256) {
   return null;
 }
 
-function readSignature(file) {
-  const powershell = path.win32.join(
+function powerShellCommand(script, variables = {}) {
+  const executable = path.win32.join(
     process.env.SystemRoot || "C:\\Windows",
     "System32\\WindowsPowerShell\\v1.0\\powershell.exe"
   );
-  const env = { ...process.env, PASSIFLOW_UPDATE_FILE: file };
+  const env = { ...process.env, ...variables };
   // PowerShell 7's module path, inherited from a parent, breaks Windows PowerShell.
   for (const name of Object.keys(env)) if (/^psmodulepath$/i.test(name)) delete env[name];
+  return [
+    executable,
+    ["-NoProfile", "-NonInteractive", "-InputFormat", "None", "-Command", script],
+    { env, timeout: TIMEOUT_MS, windowsHide: true },
+  ];
+}
+
+// Blocks: only for work that has to finish before the app starts.
+function runPowerShellSync(script, variables) {
+  const [executable, args, options] = powerShellCommand(script, variables);
+  return execFileSync(executable, args, {
+    ...options,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+}
+
+function readSignature(file) {
   return new Promise((resolve, reject) => {
     execFile(
-      powershell,
-      ["-NoProfile", "-NonInteractive", "-InputFormat", "None", "-Command", SCRIPT],
-      { env, timeout: TIMEOUT_MS, windowsHide: true },
+      ...powerShellCommand(SCRIPT, { PASSIFLOW_UPDATE_FILE: file }),
       (error, stdout, stderr) => {
         if (error || stderr.trim()) {
           reject(new Error(`exit ${error?.code ?? 0}: ${stderr.trim().slice(0, 500)}`));
@@ -106,4 +122,16 @@ async function verifyPinnedSignature(
   }
 }
 
-module.exports = { SIGNER_SHA256, pinnedSignatureProblem, verifyPinnedSignature };
+function pinnedSignatureProblemSync(file) {
+  return pinnedSignatureProblem(
+    JSON.parse(runPowerShellSync(SCRIPT, { PASSIFLOW_UPDATE_FILE: file }))
+  );
+}
+
+module.exports = {
+  SIGNER_SHA256,
+  pinnedSignatureProblem,
+  pinnedSignatureProblemSync,
+  runPowerShellSync,
+  verifyPinnedSignature,
+};

@@ -52,6 +52,8 @@ export interface InsertAction {
   assistantId: string;
   insert?: () => void;
   inserting?: boolean;
+  /** Windows may have pasted it, so neither success nor failure is claimed. */
+  unconfirmed?: boolean;
 }
 
 interface AssistantMessageProps {
@@ -135,7 +137,11 @@ function ResponseActions({
           </button>
         ) : (
           <span role="status" className="px-2 text-xs text-secondary">
-            {t("agentWindow.actions.insertFailed")}
+            {t(
+              insertAction.unconfirmed
+                ? "hooks.audioRecording.windowsPaste.unconfirmedTitle"
+                : "agentWindow.actions.insertFailed"
+            )}
           </span>
         ))}
       {message.dbId != null && (

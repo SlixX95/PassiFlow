@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "I profili PassiFlow sono diversi",
+      "message": "Classic potrebbe contenere dati più recenti. Entrambi i profili sono stati conservati e la pulizia automatica è stata interrotta. Esegui il backup di entrambi i profili prima di scegliere quali dati conservare."
+    },
+    "classicImportPending": {
+      "title": "Aggiornamento di PassiFlow non completato",
+      "message": "I tuoi dati non sono ancora stati trasferiti in questa versione, quindi PassiFlow non può avviarsi. Non è stato eliminato nulla. Esegui di nuovo il programma di installazione di PassiFlow per completare l'aggiornamento."
+    },
     "error": {
       "title": "Errore di avvio di PassiFlow",
       "message": "Impossibile avviare l'applicazione:\n\n{{error}}\n\nSegnala questo problema."
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "Impossibile incollare automaticamente"
+      },
+      "windowsPaste": {
+        "failed": "Il testo è negli appunti. Premi {{shortcut}} per incollarlo.",
+        "failedClipboardChanged": "Gli appunti contengono qualcosa di più recente e non sono stati modificati. Il testo è ancora disponibile qui.",
+        "unconfirmedTitle": "Controlla se il testo è stato incollato",
+        "unconfirmed": "Windows non ha confermato l'operazione. Se il testo manca, premi {{shortcut}} per incollarlo dagli appunti.",
+        "unconfirmedClipboardChanged": "Windows non ha confermato l'operazione. Gli appunti contengono qualcosa di più recente e non sono stati modificati. Se il testo manca, è ancora disponibile qui."
       },
       "interruptedRecordingRecovered": "Recuperata dopo la chiusura di PassiFlow prima della fine di questa dettatura.",
       "waylandClipboard": {
@@ -5813,6 +5828,11 @@
       "pasteUnavailableBody": "Incolla automatico non disponibile. Premi {{pasteKey}} per incollare manualmente.",
       "pasteNotReadBody": "Fai clic nella casella di chat in {{target}} e premi {{pasteKey}}.",
       "pasteFailedBody": "Incolla automatico non riuscito. Premi {{pasteKey}} per incollare lo screenshot.",
+      "pasteUnconfirmedTitle": "Controlla {{target}}",
+      "pasteUnconfirmedBody": "Windows non ha confermato l'operazione. Se manca qualcosa, premi {{pasteKey}} per incollarlo.",
+      "pasteUnconfirmedChangedBody": "Windows non ha confermato l'operazione. Gli appunti contengono qualcosa di più recente e non sono stati modificati.",
+      "pasteNotSentTitle": "Non incollato in {{target}}",
+      "pasteNotSentChangedBody": "Gli appunti contengono qualcosa di più recente e non sono stati modificati. Invia di nuovo.",
       "activationFailedBody": "Impossibile passare a {{target}}. Premi {{pasteKey}} per incollare lì lo screenshot.",
       "textCopiedTitle": "Messaggio copiato",
       "textCopiedBody": "Premi {{pasteKey}} in qualsiasi app per incollare il messaggio.",

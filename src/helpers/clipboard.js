@@ -12,6 +12,7 @@ const { getCosmicActiveAppId } = require("./cosmicToplevel");
 const { PRIVACY_SETTINGS_URL, usesAppControlPicker } = require("./macAppControl");
 const { queryPostEventAccess } = require("./settingsWindowState");
 const { windowsPowerShellEnv } = require("./windowsPowerShell");
+const { parseWindowHandle } = require("./windowsPasteTarget");
 
 const CACHE_TTL_MS = 30000;
 
@@ -22,6 +23,37 @@ const ACCESSIBILITY_CHECK_TTL_MS = 5000;
 
 function pasteCancelledError() {
   return Object.assign(new Error("Paste cancelled"), { code: "PASTE_CANCELLED" });
+}
+
+// PASTE_FAILED: nothing was pasted. PASTE_UNCONFIRMED: the text may have landed.
+function windowsPasteError(code, message) {
+  return Object.assign(new Error(message), { code });
+}
+
+// What resources/windows-fast-paste.c prints when it gives up before sending any key. Only
+// these allow a second attempt: an exit code alone says nothing about the keystroke.
+const WINDOWS_FAST_PASTE_NOT_SENT =
+  /^ERROR: (?:No foreground window found|Could not get window class name)/m;
+
+const WINDOWS_TARGET_CHECK_TIMEOUT_MS = 700;
+const WINDOWS_CLIPBOARD_BUSY_RETRIES = 3;
+const WINDOWS_CLIPBOARD_BUSY_DELAY_MS = 20;
+const WINDOWS_PASTE_NOT_SENT = "PASTE_NOT_SENT";
+
+// Starting PowerShell takes long enough for focus to move, so the script itself checks the
+// window right before the keystroke and reports when it sent nothing.
+function windowsPasteScript(targetWindow) {
+  const paste =
+    "[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms');[System.Windows.Forms.SendKeys]::SendWait('^v')";
+  if (targetWindow == null) return paste;
+  const handle = BigInt.asIntN(64, parseWindowHandle(targetWindow) ?? 0n);
+  return (
+    "$front=$null;try{$api=Add-Type -PassThru -ErrorAction Stop -Name Foreground -Namespace PassiFlow " +
+    "-MemberDefinition '[DllImport(\"user32.dll\")] public static extern System.IntPtr GetForegroundWindow();';" +
+    "$front=$api::GetForegroundWindow().ToInt64()}catch{};" +
+    `if($front -eq $null -or $front -eq 0 -or $front -ne ${handle}){[Console]::Out.Write('${WINDOWS_PASTE_NOT_SENT}');exit 1};` +
+    paste
+  );
 }
 
 const PASTE_DELAYS = {
@@ -1253,6 +1285,21 @@ class ClipboardManager {
         error?.code === "PASTE_CANCELLED" ||
         options.isCancelled?.()
       ) {
+        // A Windows caller that offers a manual paste keeps the text where it already is.
+        // Restoring and writing it again could replace something copied in between.
+        if (
+          platform === "win32" &&
+          allowClipboardFallback &&
+          error?.code === "PASTE_TARGET_CHANGED" &&
+          !options.isCancelled?.()
+        ) {
+          return {
+            pasted: false,
+            reason: "target-changed",
+            clipboardCopied: this._clipboardHoldsText(text),
+            restoreComplete: Promise.resolve(),
+          };
+        }
         const restoreComplete = (async () => {
           await this._restoreClipboardAfterDelay(originalClipboard, {
             delayMs: 0,
@@ -1289,8 +1336,114 @@ class ClipboardManager {
         elapsedMs: Date.now() - startTime,
         error: error.message,
       });
+      if (error?.code === "PASTE_FAILED" || error?.code === "PASTE_UNCONFIRMED") {
+        // The text was written before the paste. Whatever replaced it since is newer
+        // than the dictation, so callers report it rather than writing again.
+        error.clipboardCopied = this._clipboardHoldsText(text);
+      }
       throw error;
     }
+  }
+
+  _clipboardHoldsText(text) {
+    return this._readClipboardFor(text).value;
+  }
+
+  // One read answers both questions, so a clipboard that unlocks in between can't look foreign.
+  _readClipboardFor(text) {
+    // The Windows clipboard ends text at a NUL and some apps normalize its line breaks.
+    const normalize = (value) => value.split("\0")[0].replace(/\r\n/g, "\n");
+    try {
+      const current = clipboard.readText();
+      return { empty: !current, value: normalize(current) === normalize(text) };
+    } catch {
+      return { empty: true, value: false };
+    }
+  }
+
+  // Swaps text only while the clipboard still holds `current`.
+  replaceClipboardText(current, next) {
+    if (!this._clipboardHoldsText(current)) return false;
+    clipboard.writeText(next);
+    return true;
+  }
+
+  // Another app reading the Windows clipboard makes it look empty for a moment, so only an
+  // empty read is asked again.
+  async _retryWhileClipboardBusy(read) {
+    for (let attempt = 0; ; attempt++) {
+      const { empty, value } = read();
+      if (!empty || attempt === WINDOWS_CLIPBOARD_BUSY_RETRIES) return value;
+      await new Promise((resolve) => setTimeout(resolve, WINDOWS_CLIPBOARD_BUSY_DELAY_MS));
+    }
+  }
+
+  // Returns a check for whether the clipboard still holds the image just written. It compares
+  // what Windows hands back both times, since the pixels may not survive the first trip.
+  async _trackClipboardImage() {
+    const read = () => {
+      try {
+        const image = clipboard.readImage();
+        const bitmap = image && !image.isEmpty() ? image.toBitmap() : null;
+        const text = clipboard.readText();
+        return { empty: !bitmap && !text, value: text ? null : bitmap };
+      } catch {
+        return { empty: true, value: null };
+      }
+    };
+    const written = await this._retryWhileClipboardBusy(read);
+    return async () => {
+      const current = await this._retryWhileClipboardBusy(read);
+      return Boolean(written && current && written.equals(current));
+    };
+  }
+
+  // The last look before a Windows keystroke: the target is still right, and the clipboard
+  // still holds what is about to be pasted.
+  async _confirmWindowsDispatch(options) {
+    if (options.validateTarget) await this._validatePasteTarget(options);
+    const text = options.expectedClipboardText;
+    let owned = true;
+    if (options.ownsClipboard) {
+      owned = await options.ownsClipboard();
+    } else if (typeof text === "string") {
+      owned = await this._retryWhileClipboardBusy(() => this._readClipboardFor(text));
+    }
+    if (options.isCancelled?.()) throw pasteCancelledError();
+    if (!owned) throw windowsPasteError("PASTE_FAILED", "Clipboard changed before the paste");
+  }
+
+  // Brings the captured window forward and reads which one is in front, without any input.
+  // true: the captured one; false: another one; null: the helper gave no answer.
+  _windowsTargetInFront(fastPastePath, targetWindow) {
+    return new Promise((resolve) => {
+      let proc;
+      try {
+        proc = spawn(fastPastePath, ["--restore-window", String(targetWindow), "--detect-only"], {
+          stdio: ["ignore", "pipe", "ignore"],
+          windowsHide: true,
+        });
+      } catch {
+        return resolve(null);
+      }
+      let stdout = "";
+      proc.stdout.on("data", (data) => (stdout += data.toString()));
+      const timer = setTimeout(() => {
+        killProcess(proc, "SIGKILL");
+        resolve(null);
+      }, WINDOWS_TARGET_CHECK_TIMEOUT_MS);
+      proc.on("error", () => {
+        clearTimeout(timer);
+        resolve(null);
+      });
+      proc.on("close", (code) => {
+        clearTimeout(timer);
+        const front = code === 0 ? stdout.match(/^TARGET\s+(\S+)/m)?.[1] : null;
+        if (!front) return resolve(null);
+        const wanted = parseWindowHandle(targetWindow);
+        resolve(wanted !== null && parseWindowHandle(front) === wanted);
+      });
+    });
   }
 
   async pasteMacOS(originalClipboard, options = {}) {
@@ -1566,13 +1719,27 @@ class ClipboardManager {
   async pasteWithFastPaste(fastPastePath, originalClipboard, options = {}) {
     return new Promise((resolve, reject) => {
       setTimeout(async () => {
+        const fallBackToPowerShell = () => {
+          if (options.isCancelled?.()) return reject(pasteCancelledError());
+          this.pasteWithPowerShell(originalClipboard, options).then(resolve).catch(reject);
+        };
+
         try {
-          if (options.validateTarget) await this._validatePasteTarget(options);
-          if (options.isCancelled?.()) throw pasteCancelledError();
+          // The helper pastes into whatever is in front when its restore fails, so a caller
+          // without its own target check gets one here.
+          if (options.targetWindow != null && !options.validateTarget) {
+            const inFront = await this._windowsTargetInFront(fastPastePath, options.targetWindow);
+            if (inFront === null) return fallBackToPowerShell();
+            if (!inFront) {
+              if (options.isCancelled?.()) throw pasteCancelledError();
+              throw windowsPasteError("PASTE_FAILED", "Paste target is not in front");
+            }
+          }
+          await this._confirmWindowsDispatch(options);
         } catch (error) {
           return reject(error);
         }
-        let hasTimedOut = false;
+        let settled = false;
         const startTime = Date.now();
 
         // Restore the window captured at record start (#859) so the paste lands
@@ -1585,10 +1752,19 @@ class ClipboardManager {
 
         this.safeLog("⚡ Windows fast-paste starting", { targetWindow: options.targetWindow });
 
-        const pasteProcess = spawn(fastPastePath, args, {
-          stdio: ["ignore", "pipe", "pipe"],
-          windowsHide: true,
-        });
+        let pasteProcess;
+        try {
+          pasteProcess = spawn(fastPastePath, args, {
+            stdio: ["ignore", "pipe", "pipe"],
+            windowsHide: true,
+          });
+        } catch (error) {
+          // Windows launch errors such as EPERM and UNKNOWN throw instead of emitting "error".
+          this.safeLog("❌ Windows fast-paste could not start, falling back to PowerShell", {
+            error: error.message,
+          });
+          return fallBackToPowerShell();
+        }
 
         let stdoutData = "";
         let stderrData = "";
@@ -1602,7 +1778,8 @@ class ClipboardManager {
         });
 
         pasteProcess.on("close", (code) => {
-          if (hasTimedOut) return;
+          if (settled) return;
+          settled = true;
           clearTimeout(timeoutId);
 
           const elapsed = Date.now() - startTime;
@@ -1623,34 +1800,41 @@ class ClipboardManager {
             } else {
               resolve({ restoreComplete: Promise.resolve() });
             }
-          } else {
-            if (options.isCancelled?.()) return reject(pasteCancelledError());
+          } else if (WINDOWS_FAST_PASTE_NOT_SENT.test(stderrData)) {
             this.safeLog(
               `❌ Windows fast-paste failed (code ${code}), falling back to PowerShell`,
               { elapsedMs: elapsed, stderr: stderrData.trim() }
             );
-            this.pasteWithPowerShell(originalClipboard, options).then(resolve).catch(reject);
+            fallBackToPowerShell();
+          } else {
+            this.safeLog(`❌ Windows fast-paste ended unexpectedly (code ${code})`, {
+              elapsedMs: elapsed,
+              stderr: stderrData.trim(),
+            });
+            reject(windowsPasteError("PASTE_UNCONFIRMED", `Windows paste ended with code ${code}`));
           }
         });
 
         pasteProcess.on("error", (error) => {
-          if (hasTimedOut) return;
+          // Node follows a failed start with "close", which must not fall back again. An error
+          // from a helper that did start says nothing: its exit or the timeout decides.
+          if (settled || pasteProcess.pid != null) return;
+          settled = true;
           clearTimeout(timeoutId);
-          if (options.isCancelled?.()) return reject(pasteCancelledError());
           this.safeLog("❌ Windows fast-paste error, falling back to PowerShell", {
             elapsedMs: Date.now() - startTime,
             error: error.message,
           });
-          this.pasteWithPowerShell(originalClipboard, options).then(resolve).catch(reject);
+          fallBackToPowerShell();
         });
 
         const timeoutId = setTimeout(() => {
-          hasTimedOut = true;
-          this.safeLog("⏱️ Windows fast-paste timeout, falling back to PowerShell");
+          settled = true;
+          this.safeLog("⏱️ Windows fast-paste timeout");
           killProcess(pasteProcess, "SIGKILL");
           pasteProcess.removeAllListeners();
-          if (options.isCancelled?.()) return reject(pasteCancelledError());
-          this.pasteWithPowerShell(originalClipboard, options).then(resolve).catch(reject);
+          // The keystroke may already be out, so pasting again could insert the text twice.
+          reject(windowsPasteError("PASTE_UNCONFIRMED", "Windows paste timed out"));
         }, 2000);
       }, PASTE_DELAYS.win32_fast);
     });
@@ -1663,8 +1847,7 @@ class ClipboardManager {
 
       setTimeout(async () => {
         try {
-          if (options.validateTarget) await this._validatePasteTarget(options);
-          if (options.isCancelled?.()) throw pasteCancelledError();
+          await this._confirmWindowsDispatch(options);
         } catch (error) {
           return reject(error);
         }
@@ -1673,22 +1856,34 @@ class ClipboardManager {
 
         this.safeLog(`🪟 PowerShell paste starting (delay: ${pasteDelay}ms)`);
 
-        const pasteProcess = spawn(
-          "powershell.exe",
-          [
-            "-NoProfile",
-            "-NonInteractive",
-            "-WindowStyle",
-            "Hidden",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-Command",
-            "[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms');[System.Windows.Forms.SendKeys]::SendWait('^v')",
-          ],
-          { windowsHide: true, env: windowsPowerShellEnv() }
-        );
+        let pasteProcess;
+        try {
+          pasteProcess = spawn(
+            "powershell.exe",
+            [
+              "-NoProfile",
+              "-NonInteractive",
+              "-WindowStyle",
+              "Hidden",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-Command",
+              windowsPasteScript(options.targetWindow),
+            ],
+            { windowsHide: true, env: windowsPowerShellEnv() }
+          );
+        } catch (error) {
+          return reject(
+            windowsPasteError("PASTE_FAILED", `Windows paste failed: ${error.message}`)
+          );
+        }
 
+        let output = "";
         let errorOutput = "";
+
+        pasteProcess.stdout.on("data", (data) => {
+          output += data.toString();
+        });
 
         pasteProcess.stderr.on("data", (data) => {
           errorOutput += data.toString();
@@ -1721,27 +1916,27 @@ class ClipboardManager {
               elapsedMs: elapsed,
               stderr: errorOutput,
             });
-            reject(
-              new Error(
-                `Windows paste failed with code ${code}. Text is copied to clipboard - please paste manually with Ctrl+V.`
-              )
-            );
+            if (output.includes(WINDOWS_PASTE_NOT_SENT)) {
+              return reject(
+                windowsPasteError(
+                  options.validateTarget ? "PASTE_TARGET_CHANGED" : "PASTE_FAILED",
+                  "Paste target is not in front"
+                )
+              );
+            }
+            reject(windowsPasteError("PASTE_UNCONFIRMED", `Windows paste ended with code ${code}`));
           }
         });
 
         pasteProcess.on("error", (error) => {
-          if (hasTimedOut) return;
+          if (hasTimedOut || pasteProcess.pid != null) return;
           clearTimeout(timeoutId);
           const elapsed = Date.now() - startTime;
           this.safeLog(`❌ PowerShell paste error`, {
             elapsedMs: elapsed,
             error: error.message,
           });
-          reject(
-            new Error(
-              `Windows paste failed: ${error.message}. Text is copied to clipboard - please paste manually with Ctrl+V.`
-            )
-          );
+          reject(windowsPasteError("PASTE_FAILED", `Windows paste failed: ${error.message}`));
         });
 
         const timeoutId = setTimeout(() => {
@@ -1750,11 +1945,7 @@ class ClipboardManager {
           this.safeLog(`⏱️ PowerShell paste timeout`, { elapsedMs: elapsed });
           killProcess(pasteProcess, "SIGKILL");
           pasteProcess.removeAllListeners();
-          reject(
-            new Error(
-              "Paste operation timed out. Text is copied to clipboard - please paste manually with Ctrl+V."
-            )
-          );
+          reject(windowsPasteError("PASTE_UNCONFIRMED", "Windows paste timed out"));
         }, 5000);
       }, pasteDelay);
     });
@@ -2891,7 +3082,7 @@ Would you like to open System Settings now?`;
     clipboard.writeImage(image);
   }
 
-  async _sendRawPasteShortcut({ targetWindow, validateTarget } = {}) {
+  async _sendRawPasteShortcut({ targetWindow, validateTarget, ownsClipboard } = {}) {
     const platform = process.platform;
     if (platform === "darwin") {
       const fastPasteBinary = this.resolveFastPasteBinary();
@@ -2940,7 +3131,7 @@ Would you like to open System Settings now?`;
     };
     try {
       if (platform === "win32") {
-        const res = await this.pasteWindows(null, forwardOptions);
+        const res = await this.pasteWindows(null, { ...forwardOptions, ownsClipboard });
         return { pasted: res?.pasted !== false, reason: res?.reason };
       }
 
@@ -2968,15 +3159,21 @@ Would you like to open System Settings now?`;
 
   _runKeystroke(command, args, { timeoutMs = 1500, returnDetails = false, ...spawnOptions } = {}) {
     return new Promise((resolve) => {
-      const done = (ok, timedOut = false) => resolve(returnDetails ? { ok, timedOut } : ok);
-      const proc = spawn(command, args, { stdio: "ignore", ...spawnOptions });
+      const done = (ok, timedOut = false, notStarted = false) =>
+        resolve(returnDetails ? { ok, timedOut, notStarted } : ok);
+      let proc;
+      try {
+        proc = spawn(command, args, { stdio: "ignore", ...spawnOptions });
+      } catch {
+        return done(false, false, true);
+      }
       const timer = setTimeout(() => {
         killProcess(proc, "SIGKILL");
         done(false, true);
       }, timeoutMs);
       proc.on("error", () => {
         clearTimeout(timer);
-        done(false, false);
+        done(false, false, proc.pid == null);
       });
       proc.on("close", (code) => {
         clearTimeout(timer);
@@ -3015,8 +3212,8 @@ Would you like to open System Settings now?`;
           windowsHide: true,
           returnDetails: true,
         });
-        if (status.ok) return true;
-        if (status.timedOut) return false;
+        // A helper that ran may have pressed Enter, and a second one would submit again.
+        if (!status.notStarted) return status.ok;
         if (!(await confirmTarget?.())) return false;
       }
       return this._runKeystroke(
@@ -3139,23 +3336,42 @@ Would you like to open System Settings now?`;
 
     const cleanTranscript = typeof transcript === "string" ? transcript.trim() : "";
 
+    let ownsImage = null;
     const attemptImageAndText = async () => {
       clipboard.writeImage(image);
+      if (platform === "win32") ownsImage = await this._trackClipboardImage();
       // Windows and Linux apply their own paste delays inside pasteWindows/pasteLinux.
       if (platform === "darwin") {
         await new Promise((r) => setTimeout(r, PASTE_DELAYS.darwin));
       }
 
       if (validateTarget && !(await validateTarget())) {
-        return { earlyReturn: { pasted: false, reason: "target-changed" } };
+        return {
+          earlyReturn: {
+            pasted: false,
+            reason: "target-changed",
+            ...(ownsImage ? { clipboardCopied: await ownsImage() } : {}),
+          },
+        };
       }
 
-      const imagePasteResult = await this._sendRawPasteShortcut({ targetWindow, validateTarget });
+      let imagePasteResult;
+      try {
+        imagePasteResult = await this._sendRawPasteShortcut({
+          targetWindow,
+          validateTarget,
+          ...(ownsImage ? { ownsClipboard: ownsImage } : {}),
+        });
+      } catch (error) {
+        if (ownsImage) error.clipboardCopied = await ownsImage();
+        throw error;
+      }
       if (imagePasteResult?.pasted === false) {
         return {
           earlyReturn: {
             pasted: false,
             reason: imagePasteResult.reason || "image-paste-held-back",
+            ...(ownsImage ? { clipboardCopied: await ownsImage() } : {}),
           },
         };
       }
@@ -3166,6 +3382,12 @@ Would you like to open System Settings now?`;
       let readVerdict = null;
       if (cleanTranscript) {
         await new Promise((r) => setTimeout(r, imageSettleMs));
+        if (ownsImage && !(await ownsImage())) {
+          throw Object.assign(
+            windowsPasteError("PASTE_FAILED", "Clipboard changed before the prompt was pasted"),
+            { clipboardCopied: false }
+          );
+        }
         textResult = await this._pasteText(cleanTranscript, {
           restoreClipboard: false,
           transientTranscript: true,
@@ -3229,7 +3451,13 @@ Would you like to open System Settings now?`;
       };
     }
 
-    if (!textPasted && cleanTranscript && allowClipboardFallback) {
+    // On Windows the text is already there, unless something newer replaced it.
+    if (
+      !textPasted &&
+      cleanTranscript &&
+      allowClipboardFallback &&
+      typeof textResult?.clipboardCopied !== "boolean"
+    ) {
       // transientTranscript skipped writing to clipboard; place the unpasted
       // transcript on the clipboard so manual paste inserts the prompt rather
       // than duplicating the image that already pasted.
@@ -3260,7 +3488,10 @@ Would you like to open System Settings now?`;
     const restoreComplete =
       (originalClipboard || originalPrimary != null) && textPasted
         ? (async () => {
-            if (originalClipboard) {
+            if (ownsImage && !cleanTranscript) {
+              await new Promise((r) => setTimeout(r, restoreDelay));
+              if (await ownsImage()) this._restoreClipboard(originalClipboard);
+            } else if (originalClipboard) {
               await this._restoreClipboardAfterDelay(originalClipboard, {
                 delayMs: restoreDelay,
                 expectedSession: textResult?.session ?? undefined,
@@ -3288,6 +3519,9 @@ Would you like to open System Settings now?`;
       pasted: textPasted,
       autoSubmitted,
       ...(textResult?.reason ? { reason: textResult.reason } : {}),
+      ...(typeof textResult?.clipboardCopied === "boolean"
+        ? { clipboardCopied: textResult.clipboardCopied }
+        : {}),
       restoreComplete,
     };
   }

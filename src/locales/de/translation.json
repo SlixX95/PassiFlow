@@ -253,6 +253,14 @@
     }
   },
   "startup": {
+    "classicConflict": {
+      "title": "PassiFlow-Profile unterscheiden sich",
+      "message": "Classic enthält möglicherweise neuere Daten. Beide Profile bleiben erhalten. Die automatische Bereinigung wurde gestoppt. Sichere beide Profile, bevor du entscheidest, welche Daten du behalten möchtest."
+    },
+    "classicImportPending": {
+      "title": "PassiFlow-Update nicht abgeschlossen",
+      "message": "Deine bisherigen Daten wurden noch nicht in diese Version übernommen, daher kann PassiFlow nicht starten. Es wurde nichts gelöscht. Führe das PassiFlow-Installationsprogramm erneut aus, um das Update abzuschließen."
+    },
     "error": {
       "title": "PassiFlow-Startfehler",
       "message": "Die Anwendung konnte nicht gestartet werden:\n\n{{error}}\n\nBitte melden Sie dieses Problem."
@@ -1153,6 +1161,13 @@
       },
       "pasteFailed": {
         "title": "Automatisches Einfügen fehlgeschlagen"
+      },
+      "windowsPaste": {
+        "failed": "Dein Text befindet sich in der Zwischenablage. Drücke {{shortcut}}, um ihn einzufügen.",
+        "failedClipboardChanged": "Die Zwischenablage enthält inzwischen etwas Neueres und wurde nicht verändert. Dein Text ist hier weiterhin verfügbar.",
+        "unconfirmedTitle": "Prüfe, ob dein Text eingefügt wurde",
+        "unconfirmed": "Windows hat das Einfügen nicht bestätigt. Falls dein Text fehlt, drücke {{shortcut}}, um ihn aus der Zwischenablage einzufügen.",
+        "unconfirmedClipboardChanged": "Windows hat das Einfügen nicht bestätigt. Die Zwischenablage enthält inzwischen etwas Neueres und wurde nicht verändert. Falls dein Text fehlt, ist er hier weiterhin verfügbar."
       },
       "interruptedRecordingRecovered": "Wiederhergestellt, nachdem PassiFlow vor dem Ende dieses Diktats beendet wurde.",
       "waylandClipboard": {
@@ -5806,6 +5821,11 @@
       "pasteUnavailableBody": "Automatisches Einfügen nicht verfügbar. Drücken Sie {{pasteKey}}, um manuell einzufügen.",
       "pasteNotReadBody": "Klicke in das Chat-Eingabefeld in {{target}} und drücke {{pasteKey}}.",
       "pasteFailedBody": "Automatisches Einfügen fehlgeschlagen. Drücken Sie {{pasteKey}}, um Ihren Screenshot einzufügen.",
+      "pasteUnconfirmedTitle": "{{target}} prüfen",
+      "pasteUnconfirmedBody": "Windows hat das Einfügen nicht bestätigt. Falls etwas fehlt, drücke {{pasteKey}}, um es einzufügen.",
+      "pasteUnconfirmedChangedBody": "Windows hat das Einfügen nicht bestätigt. Die Zwischenablage enthält inzwischen etwas Neueres und wurde nicht verändert.",
+      "pasteNotSentTitle": "Nicht in {{target}} eingefügt",
+      "pasteNotSentChangedBody": "Die Zwischenablage enthält inzwischen etwas Neueres und wurde nicht verändert. Bitte sende es erneut.",
       "activationFailedBody": "Wechsel zu {{target}} nicht möglich. Drücken Sie {{pasteKey}}, um Ihren Screenshot dort einzufügen.",
       "textCopiedTitle": "Nachricht kopiert",
       "textCopiedBody": "Drücke {{pasteKey}} in einer beliebigen App, um deine Nachricht einzufügen.",

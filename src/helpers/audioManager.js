@@ -5415,6 +5415,9 @@ class AudioManager {
       return {
         pasted: result?.pasted === true,
         ...(result?.reason ? { reason: result.reason } : {}),
+        ...(typeof result?.clipboardCopied === "boolean"
+          ? { clipboardCopied: result.clipboardCopied }
+          : {}),
       };
     } catch (error) {
       const message =

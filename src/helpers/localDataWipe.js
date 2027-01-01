@@ -60,8 +60,8 @@ const USER_DATA_ENTRIES = [
   ".gnome-cancel-shortcut-approval",
 ];
 
-// Preserved across wipes: audit trail, wipe token/notice state, and Globe key
-// crash recovery marker. Chromium profile files are cleared via session APIs.
+// Preserved across wipes: audit trail, wipe token/notice state, Globe key crash
+// recovery marker, and the Classic import records (they select the keyring entry). Chromium profile files are cleared via session APIs.
 const KEPT_USER_DATA_ENTRIES = [
   "audit",
   "meeting-audit-session.json",
@@ -69,6 +69,8 @@ const KEPT_USER_DATA_ENTRIES = [
   WIPE_STATE_FILE,
   `${WIPE_STATE_FILE}.tmp`,
   "globe-preference-state.json",
+  "classic-import.json",
+  "classic-import-opened",
 ];
 
 const MODEL_USER_DATA_ENTRIES = ["installed-models.json"];

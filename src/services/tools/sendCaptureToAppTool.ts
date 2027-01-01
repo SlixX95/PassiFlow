@@ -148,6 +148,29 @@ export function createSendCaptureToAppTool(deps: ScreenHandoffDeps): ToolDefinit
           };
         }
 
+        // "unknown" backs a claim that it went out and keeps it from being sent twice.
+        if (result.reason === "paste-unconfirmed") {
+          return {
+            success: true,
+            data: {
+              status: "unknown",
+              target: targetName,
+              destination: targetName,
+              ...(result.fallbackCopied ? { fallbackCopied: true } : {}),
+              mode: result.mode ?? null,
+            },
+            displayText: `Couldn't confirm that the ${itemLabel} reached ${targetName}. Check there before sending it again.`,
+          };
+        }
+
+        if (result.delivered === false && result.fallbackCopied === false) {
+          return {
+            success: false,
+            data: { status: "not_pasted", target: targetName, destination: targetName },
+            displayText: `Couldn't paste the ${itemLabel} into ${targetName}. The clipboard holds something newer and was left alone.`,
+          };
+        }
+
         if (result.fallbackCopied || result.mode === "clipboard-only") {
           return {
             success: true,

@@ -100,6 +100,14 @@ function configureChannelUserDataPath() {
   app.setPath("userData", isolatedPath);
 }
 
+// Before any profile is chosen, opened or created.
+if (process.platform === "win32") {
+  const { classicImportExitCode } = require("./src/helpers/classicProfileImport");
+  const exitCode = classicImportExitCode({ app, dialog, channel: APP_CHANNEL });
+  // Nothing below may run, whether or not app.exit() returns.
+  if (exitCode !== null) return app.exit(exitCode);
+}
+
 configureChannelUserDataPath();
 
 // Load userData .env (contains DICTATION_KEY, API keys, etc.) early — before
@@ -662,6 +670,25 @@ function initializeCoreManagers() {
     channels: channelStore(app.getPath("userData")),
   });
   updateManager.setWindowManager(windowManager);
+  if (
+    process.platform === "win32" &&
+    app.isPackaged &&
+    APP_CHANNEL === "production" &&
+    require("./src/helpers/windowsIdentity").standard &&
+    !app.commandLine.hasSwitch("user-data-dir")
+  ) {
+    const { resumeClassicCleanup } = require("./src/helpers/classicCleanup");
+    void updateManager
+      .finishClassicTransition(() =>
+        resumeClassicCleanup({
+          profile: app.getPath("userData"),
+          logger: debugLogger,
+          dialog,
+          i18n: i18nMain,
+        })
+      )
+      .catch(() => debugLogger.warn("Could not finish the Classic transition"));
+  }
   windowsKeyManager = new WindowsKeyManager();
   linuxKeyManager = new LinuxKeyManager();
   textEditMonitor = new TextEditMonitor();
